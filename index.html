@@ -174,7 +174,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 4 (8 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 6 (8 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -228,36 +228,6 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .track i{position:absolute;top:0;bottom:0;border-radius:4px}
 .track i.p{left:50%;background:var(--pos)}.track i.n{right:50%;background:var(--neg)}
 </style>
-<section class="view" id="v-ana" hidden>
-  <h2 class="stitle">Analyser un pari</h2>
-  <p class="note">Des outils pour réfléchir avant de miser, à partir des cotes de Mise-o-jeu et de ton historique. Rien à estimer.</p>
-  <div class="scat">
-    <h2>Marge de Mise-o-jeu</h2>
-    <p class="note">Entre les cotes de toutes les issues d'un même pari : les deux équipes en 2 issues, les trois issues (avec le nul) en 3 issues, ou Plus et Moins d'un total.</p>
-    <label class="field">Type de pari<select id="mgType"></select></label>
-    <div id="mgIn" class="mgin"></div>
-    <div class="btns" style="margin:2px 0 14px"><button class="b" id="mgAdd" type="button">+ Issue</button><button class="b" id="mgDel" type="button">− Issue</button></div>
-    <div id="mgOut"></div>
-    <button class="b pri" id="mgSave" type="button" disabled>Enregistrer cette marge dans les stats</button>
-    <p class="note" id="mgCount" style="margin-top:10px"></p>
-  </div>
-  <div class="scat">
-    <h2>Ton historique sur des paris semblables</h2>
-    <p class="note">Choisis un ou plusieurs critères : l'app ressort tes résultats sur des paris réglés qui y ressemblent.</p>
-    <div class="g2"><label class="field">Équipe<select id="hTeam"></select></label><label class="field">Côté<select id="hSide"><option value="">Peu importe</option><option value="home">Domicile</option><option value="away">Visiteur</option></select></label></div>
-    <div class="g2"><label class="field">Type de pari<select id="hType"></select></label><label class="field">Cote<input id="hOdds" inputmode="decimal" autocomplete="off" placeholder="ex. 2,10"></label></div>
-    <div id="hOut"></div>
-  </div>
-  <div class="scat">
-    <h2>Calculateur de combo</h2>
-    <p class="note">Entre la cote de chaque sélection. L'app montre la cote totale et combien de marge s'accumule.</p>
-    <div id="cbIn" class="mgin"></div>
-    <div class="btns" style="margin:2px 0 14px"><button class="b" id="cbAdd" type="button">+ Sélection</button><button class="b" id="cbDel" type="button">− Sélection</button></div>
-    <div class="g2"><label class="field">Mise ($)<input id="cbStake" inputmode="decimal" autocomplete="off" placeholder="facultatif"></label><label class="field">Marge par sélection (%)<input id="cbMarg" inputmode="decimal" autocomplete="off"></label></div>
-    <div id="cbOut"></div>
-  </div>
-</section>
-
 <section class="view" id="v-stats" hidden>
   <h2 class="stitle">Statistiques</h2>
   <div class="perbar"><div class="chips" id="fPer">
@@ -271,12 +241,11 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <h3 class="h3">Domicile ou visiteur</h3><div class="brk" id="sSide"></div>
 </div>
   <div class="scat"><h2>Par tranche de cote</h2><div class="brk" id="sOdds"></div></div>
-  <div class="scat"><h2>Marge de Mise-o-jeu par type de pari</h2><p class="note">Moyenne des marges que tu as mesurées et enregistrées dans l'onglet Analyser. Plus la marge est haute, plus Mise-o-jeu garde d'argent sur ce type de pari.</p><div class="brk" id="sMarg"></div></div>
 </section>
 </div>
 
 <style>
-.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 .nav button{min-height:58px;font-size:13px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .nav button[aria-current=page]{color:var(--blue)}
 .nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
@@ -295,6 +264,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .match .at{font-weight:800;font-size:20px;color:var(--mut);padding-top:10px}
 .lbl2{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
 .field[hidden]{display:none}
+.warn{margin:-4px 0 14px;padding:10px 12px;border-radius:8px;border-left:4px solid var(--neg);background:color-mix(in srgb,var(--neg) 10%,var(--bg));font-size:14px;line-height:1.45}
+.warn[hidden]{display:none}
+.warn p{margin:0 0 4px}.warn p:last-child{margin:0}
 .imp li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .imp input{width:22px;height:22px;accent-color:var(--blueb)}
 .imp b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -318,7 +290,6 @@ button{cursor:pointer;border:0;background:none;padding:0}
 <nav class="nav" aria-label="Sections">
   <button data-view="accueil" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Accueil</button>
   <button data-view="paris"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Paris</button>
-  <button data-view="analyser"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 11.5l2 2 3.5-4"/></svg>Analyser</button>
   <button data-view="banque"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3zM3 11h18"/><circle cx="16" cy="15" r="1.5"/></svg>Banque</button>
   <button data-view="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
 </nav>
@@ -346,7 +317,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <label class="field">Bookmaker<input name="book" list="dlBook" autocomplete="off"></label>
     </div>
     <label class="field">Note<input name="note" autocomplete="off"></label>
+    <label class="field">Cote de l'autre issue <span style="font-weight:400;color:var(--mut)">(facultatif, pour la marge)</span><input name="oth" inputmode="text" autocomplete="off" placeholder="ex. 1,91"></label>
     <p class="calc" id="betCalc"></p>
+    <div class="warn" id="betWarn" hidden></div>
     <div class="acts"><button type="button" class="del" id="betDel">Supprimer</button><button type="button" class="b" id="betDup" hidden>Dupliquer</button><button type="button" class="b" data-close>Annuler</button><button class="b pri">Enregistrer</button></div>
   </form>
   <form id="fTx" hidden>
@@ -624,12 +597,15 @@ function renderStats(){
   $('#sEq').innerHTML=eqHTML(r);
   const diff=(r.rate-r.implRate)*100;
   $('#sEdge').innerHTML=r.dec?`Tu as gagné <b>${pct0(r.rate)}</b> de tes paris réglés. D'après les cotes prises, le taux attendu était de <b>${pct0(r.implRate)}</b> (marge du bookmaker incluse) : écart de <b class="${cls(diff)}">${diff>0?'+':''}${diff.toFixed(1).replace('.',',')} points</b>. ${diff>0?'Tu bats les cotes sur cette période.':'Les cotes te battent sur cette période.'}`:'Le taux de réussite comparé aux cotes s\'affiche dès ton premier pari réglé.';
+  const withS=bs.filter(b=>+b.stake>0),bigS=withS.reduce((a,b)=>!a||+b.stake>+a.stake?b:a,null),smlS=withS.reduce((a,b)=>!a||+b.stake<+a.stake?b:a,null);
   const k=[
     ['Paris réglés',String(r.dec),r.pendingN?`${r.pendingN} en cours`:''],
     ['Taux de réussite',pct0(r.rate),`${r.wins} G · ${r.lossesN} P`],
     ['ROI',pct(r.roi),'résultat ÷ total misé'],
     ['Total misé',money(r.staked),''],
     ['Mise moyenne',isFinite(r.avgStake)?money(r.avgStake):'—',''],
+    ['Plus grosse mise',bigS?money(bigS.stake):'—',bigS?[betTitle(bigS),matchStr(bigS)].filter(Boolean).join(' · '):''],
+    ['Plus petite mise',smlS?money(smlS.stake):'—',smlS?[betTitle(smlS),matchStr(smlS)].filter(Boolean).join(' · '):''],
     ['Cote moyenne',isFinite(r.avgOdds)?fodds(r.avgOdds):'—',''],
     ['Meilleure série',r.sw?r.sw+' gagné'+(r.sw>1?'s':''):'—','de suite'],
     ['Pire série',r.sl?r.sl+' perdu'+(r.sl>1?'s':''):'—','de suite'],
@@ -657,10 +633,10 @@ function renderLists(){
   const bk=[...new Set([...bs.map(b=>b.book),...ts.map(t=>t.book)].filter(Boolean).concat(BOOKS))];
   $('#dlBook').innerHTML=bk.map(v=>`<option value="${esc(v)}">`).join('');
 }
-function render(){renderDash();renderBets();renderBank();renderStats();renderLists();renderAna()}
+function render(){renderDash();renderBets();renderBank();renderStats();renderLists()}
 
 /* ---------- navigation ---------- */
-const VIEWS={accueil:'v-dash',paris:'v-bets',analyser:'v-ana',banque:'v-bank',stats:'v-stats'};
+const VIEWS={accueil:'v-dash',paris:'v-bets',banque:'v-bank',stats:'v-stats'};
 function show(){
   const h=location.hash.slice(1),v=VIEWS[h]?h:'accueil';
   for(const[k,id]of Object.entries(VIEWS))document.getElementById(id).hidden=k!==v;
@@ -673,9 +649,9 @@ let editId=null,curSt='pending',curTx='dep',curSide='';
 const fb=$('#fBet'),ft=$('#fTx');
 {const o='<option value="">—</option>'+Object.keys(TEAMS).sort().map(k=>`<option value="${k}">${k} · ${esc(TEAMS[k])}</option>`).join('');fb.elements.away.innerHTML=o;fb.elements.home.innerHTML=o;
  fb.elements.mkt.innerHTML=MKDEF.map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}
-function setSide(s){curSide=s;$$('#segSide button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===s))}
+function setSide(s){curSide=s;$$('#segSide button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===s));if(typeof calcBet==='function')calcBet()}
 function sideLabels(){const E=fb.elements;const a=$('#segSide [data-side=away]'),h=$('#segSide [data-side=home]');a.textContent=E.away.value?E.away.value+' (visiteur)':'Visiteur';h.textContent=E.home.value?E.home.value+' (domicile)':'Domicile';
-  E.pick.placeholder=MKPH[E.mkt.value]||'';}
+  E.pick.placeholder=MKPH[E.mkt.value]||'';E.oth.placeholder=['reg'].includes(E.mkt.value)?'ex. 4,10 ; 3,40 (nul et l\'autre équipe)':E.mkt.value==='dc'?'ex. 1,30 (l\'autre double chance)':'ex. 1,91';}
 fb.elements.away.addEventListener('change',sideLabels);fb.elements.home.addEventListener('change',sideLabels);
 fb.elements.mkt.addEventListener('change',()=>{sideLabels();if(!NEEDSIDE.includes(fb.elements.mkt.value)&&!curSide)setSide('none')});
 function openSheet(f){$('#sheet').hidden=false;$('.panel').scrollTop=0;$$('.panel form').forEach(x=>x.hidden=x!==f);document.body.style.overflow='hidden'}
@@ -691,19 +667,22 @@ function openBet(id){
   E.pick.value=b?(b.mkt?b.pick||'':[b.evt,b.pick].filter(Boolean).join(' — ')):'';E.live.checked=!!b?.live;
   setSide(b?.side||'');sideLabels();
   E.odds.value=b?fodds(b.odds).replace('−','-'):'';E.stake.value=b?String(b.stake).replace('.',','):'';E.ret.value=b?.ret!=null&&b?.ret!==''?String(b.ret).replace('.',','):'';
+  E.oth.value=b&&Array.isArray(b.oth)?b.oth.map(x=>String(+x.toFixed(2)).replace('.',',')).join(' ; '):'';
   E.date.value=b?.date||today();E.book.value=b?b.book||'':lastB?.book||'Mise-o-jeu+';E.note.value=b?.note||'';
   $('#betDup').hidden=!b;
   E.odds.placeholder=settings.oddsFmt==='us'?'ex. -110 ou +150':'ex. 1,91';E.odds.inputMode=settings.oddsFmt==='us'?'text':'decimal';
   const d=$('#betDel');d.hidden=!b;d.textContent='Supprimer';d.dataset.arm='';
   setSt(b?.status||'pending');openSheet(fb);
 }
-function calcBet(){
+function showWarn(){const w=$('#betWarn'),l=betWarnings();w.hidden=!l.length;w.innerHTML=l.length?'<p><b>Attention, selon ton historique :</b></p>'+l.map(x=>'<p>'+x+'</p>').join(''):''}
+function calcBet(){showWarn();
   const E=fb.elements,o=parseOdds(E.odds.value),s=num(E.stake.value),c=$('#betCalc');
   if(E.odds.value&&!(o>1)){c.className='calc err';c.textContent='Cote invalide : décimale (1,91) ou américaine (-110, +150).';return}
   if(!(o>1&&s>0)){c.className='calc';c.textContent='Entre la cote et la mise pour voir le gain potentiel.';return}
   const r={...{stake:s,odds:o,status:curSt,ret:num(E.ret.value)}};
   c.className='calc';
-  c.innerHTML=`Gain potentiel <b class="num pos">${esc(smoney(s*(o-1)))}</b> · retour ${esc(money(s*o))} · probabilité implicite ${pct0(1/o)}`+(curSt!=='pending'?`<br>Résultat enregistré : <b class="num ${cls(profit(r))}">${esc(smoney(profit(r)))}</b>`:'');
+  const mg=betMargin({odds:o,oth:parseOth(E.oth.value)});
+  c.innerHTML=`Gain potentiel <b class="num pos">${esc(smoney(s*(o-1)))}</b> · retour ${esc(money(s*o))} · probabilité implicite ${pct0(1/o)}`+(isFinite(mg)?`<br>Marge de Mise-o-jeu : <b class="num neg">${esc(pct1(mg))}</b>`:'')+(curSt!=='pending'?`<br>Résultat enregistré : <b class="num ${cls(profit(r))}">${esc(smoney(profit(r)))}</b>`:'');
 }
 fb.addEventListener('input',calcBet);
 fb.addEventListener('submit',e=>{
@@ -715,7 +694,7 @@ fb.addEventListener('submit',e=>{
   if(NEEDSIDE.includes(E.mkt.value)&&!['home','away'].includes(curSide)){c.className='calc err';c.textContent='Choisis l\'équipe sur laquelle tu paries.';return}
   if((curSide==='home'&&!E.home.value)||(curSide==='away'&&!E.away.value)){c.className='calc err';c.textContent='Choisis l\'équipe '+(curSide==='home'?'à domicile':'visiteuse')+' du match.';return}
   const old=editId?items.get(editId):null;
-  const b={id:old?old.id:uid('b'),kind:'bet',ts:old?.ts||Date.now(),sport:'LNH',home:E.home.value,away:E.away.value,mkt:E.mkt.value,side:curSide||'none',pick:E.pick.value.trim(),evt:'',btype:E.mkt.value==='other'&&old&&old.btype?old.btype:'',live:E.live.checked,odds:+o.toFixed(4),stake:+s.toFixed(2),status:curSt,ret:curSt==='cash'?(+num(E.ret.value).toFixed(2)||0):null,date:E.date.value||today(),book:E.book.value.trim(),note:E.note.value.trim()};
+  const b={id:old?old.id:uid('b'),kind:'bet',ts:old?.ts||Date.now(),sport:'LNH',home:E.home.value,away:E.away.value,mkt:E.mkt.value,side:curSide||'none',pick:E.pick.value.trim(),evt:'',btype:E.mkt.value==='other'&&old&&old.btype?old.btype:'',live:E.live.checked,oth:parseOth(E.oth.value).map(x=>+x.toFixed(4)),odds:+o.toFixed(4),stake:+s.toFixed(2),status:curSt,ret:curSt==='cash'?(+num(E.ret.value).toFixed(2)||0):null,date:E.date.value||today(),book:E.book.value.trim(),note:E.note.value.trim()};
   closeSheet();if(b.status==='won'&&(!old||old.status!=='won'))celebrate(b);save(b);toast(old?'Pari modifié':'Pari ajouté');
 });
 function openTx(id,type){
@@ -909,77 +888,29 @@ $('#fImp').addEventListener('submit',e=>{e.preventDefault();
   toast([n?n+' pari'+(n>1?'s':'')+' importé'+(n>1?'s':''):'',u?u+' mis à jour':''].filter(Boolean).join(' · '));
 });
 
-/* ---------- onglet Analyser ---------- */
-const margins=()=>[...items.values()].filter(x=>x.kind==='margin');
+/* ---------- marge et avertissements ---------- */
 const pct1=v=>isFinite(v)?(v*100).toFixed(1).replace('.',',')+' %':'—';
-const odd2=v=>isFinite(v)&&v>0?v.toFixed(2).replace('.',','):'—';
-const MGTYPES=MKDEF.filter(([k])=>k!=='parlay');
-let mgN=2,cbN=2;
-function inputsHTML(pref,n,lab,keep){const old=$$('#'+pref+'In input').map(i=>i.value);let h='';for(let i=0;i<n;i++)h+=`<label class="field">${lab} ${i+1}<input id="${pref}${i}" inputmode="decimal" autocomplete="off" placeholder="ex. ${['1,91','1,91','4,20','2,50','1,80','3,10','2,20','1,65'][i]}"></label>`;$('#'+pref+'In').innerHTML=h;old.slice(0,n).forEach((v,i)=>{$('#'+pref+i).value=v})}
-function readOdds(pref,n){const a=[];for(let i=0;i<n;i++){const v=parseOdds($('#'+pref+i).value);if(v>1)a.push(v)}return a}
-function calcMarg(){
-  const o=readOdds('mg',mgN),out=$('#mgOut'),btn=$('#mgSave');
-  if(o.length<2){out.innerHTML='<p class="empty">Entre au moins deux cotes.</p>';btn.disabled=true;return null}
-  const S=o.reduce((a,x)=>a+1/x,0),m=1-1/S;
-  out.innerHTML=`<div class="ares"><div class="arow abig"><span>Marge de Mise-o-jeu<small>Sur 100 $ misés sur toutes les issues, il garde ${esc(money(100*m))}</small></span><b class="${m>0?'neg':'pos'}">${esc(pct1(m))}</b></div>`+
-    o.map((x,i)=>`<div class="arow"><span>Issue ${i+1} · cote ${esc(odd2(x))}<small>Chance selon la cote : ${esc(pct1(1/x))} · sans la marge : ${esc(pct1(1/x/S))}</small></span><b>juste ${esc(odd2(x*S))}</b></div>`).join('')+`</div>`;
-  btn.disabled=false;return{o,m};
-}
-function mgCountTxt(){const t=$('#mgType').value,l=margins().filter(x=>x.type===t);$('#mgCount').textContent=l.length?`${l.length} marge${l.length>1?'s':''} enregistrée${l.length>1?'s':''} pour ce type · moyenne ${pct1(l.reduce((a,x)=>a+x.margin,0)/l.length)}`:'Aucune marge enregistrée pour ce type pour l\'instant.'}
-function histRows(){
-  const T=$('#hTeam').value,Sd=$('#hSide').value,Ty=$('#hType').value,O=parseOdds($('#hOdds').value);
-  const done=bets().filter(b=>b.status!=='pending'&&b.status!=='void');
-  const stat=(k,l)=>{const o={k,n:0,st:0,net:0,w:0};for(const b of l){const p=profit(b);o.n++;o.st+=+b.stake||0;o.net+=p;if(p>0)o.w++}return o};
-  const fT=b=>sideTeam(b)===T,fM=b=>b.home===T||b.away===T,fS=b=>b.side===Sd,fY=b=>mktLbl(b)===Ty,fO=b=>oddsB(+b.odds)===oddsB(O);
-  const crit=[];if(T)crit.push(['En misant sur '+T,fT]);if(T)crit.push(['Dans les matchs de '+T,fM]);if(Sd)crit.push([Sd==='home'?'Sur l\'équipe à domicile':'Sur l\'équipe visiteuse',fS]);if(Ty)crit.push(['Type : '+Ty,fY]);if(O>1)crit.push(['Cotes de '+oddsB(O),fO]);
-  const out=$('#hOut');
-  if(!crit.length){out.innerHTML='<p class="empty">Choisis au moins un critère.</p>';return}
-  const comb=b=>(!T||fT(b))&&(!Sd||fS(b))&&(!Ty||fY(b))&&(!(O>1)||fO(b));
-  const rows=[stat('Tous tes critères ensemble',done.filter(comb)),...crit.map(([k,f])=>stat(k,done.filter(f))),stat('Tous tes paris (pour comparer)',done)];
-  const shown=rows.filter(r=>r.n),miss=rows.filter(r=>!r.n).map(r=>r.k);
-  out.innerHTML=(shown.length?`<div class="brk">${brk(shown)}</div>`:'')+(miss.length?`<p class="note" style="margin-top:10px">Aucun pari réglé pour : ${esc(miss.join(' · '))}.</p>`:'');
-}
-function calcCombo(){
-  const o=readOdds('cb',cbN),out=$('#cbOut');
-  if(o.length<2){out.innerHTML='<p class="empty">Entre au moins deux cotes.</p>';return}
-  const tot=o.reduce((a,x)=>a*x,1),st=num($('#cbStake').value),mm=num($('#cbMarg').value);
-  const m=(isFinite(mm)&&mm>=0&&mm<50?mm:defMarg()*100)/100,keep=Math.pow(1-m,o.length),cm=1-keep;
-  out.innerHTML=`<div class="ares"><div class="arow abig"><span>Cote totale<small>${o.length} sélections</small></span><b>${esc(odd2(tot))}</b></div>`+
-    `<div class="arow"><span>Chance que tout passe, selon les cotes</span><b>${esc(pct1(1/tot))}</b></div>`+
-    `<div class="arow"><span>Sans la marge<small>en retirant ${esc(pct1(m))} par sélection</small></span><b>${esc(pct1(keep/tot))}</b></div>`+
-    `<div class="arow"><span>Marge totale du combo<small>contre ${esc(pct1(m))} pour un pari simple</small></span><b class="neg">${esc(pct1(cm))}</b></div>`+
-    (st>0?`<div class="arow"><span>Gain si tout passe<small>retour total ${esc(money(st*tot))}</small></span><b class="pos">${esc(smoney(st*(tot-1)))}</b></div><div class="arow"><span>Retour moyen à long terme<small>ce que Mise-o-jeu te redonne en moyenne sur cette mise</small></span><b>${esc(money(st*keep))}</b></div>`:'')+`</div>`;
-}
-function defMarg(){const l=margins();return l.length?l.reduce((a,x)=>a+x.margin,0)/l.length:0.05}
-function renderAna(){
-  const ht=$('#hType'),cur=ht.value;
-  const types=[...new Set(bets().map(mktLbl))].sort((a,b)=>a.localeCompare(b,'fr'));
-  ht.innerHTML='<option value="">Peu importe</option>'+types.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');if(types.includes(cur))ht.value=cur;
-  $('#cbMarg').placeholder=(defMarg()*100).toFixed(1).replace('.',',')+' (moyenne)';
-  mgCountTxt();histRows();calcCombo();
-}
+function parseOth(txt){return String(txt||'').split(/[;\/|]+|\s{1,}(?=[+\-]?\d)/).map(x=>parseOdds(x.trim())).filter(x=>x>1)}
+function betMargin(b){const oth=Array.isArray(b.oth)?b.oth.filter(x=>x>1):[];if(!oth.length||!(b.odds>1))return NaN;const S=1/b.odds+oth.reduce((a,x)=>a+1/x,0);return 1-1/S}
 function renderMargStats(){
   const el=$('#sMarg');if(!el)return;
-  const l=margins().filter(x=>inPer(x.date));
-  if(!l.length){el.innerHTML='<p class="empty">Aucune marge mesurée pour l\'instant. Va dans Analyser → Marge de Mise-o-jeu, entre les cotes d\'un pari et touche « Enregistrer ».</p>';return}
-  const g=new Map();for(const x of l){const k=MKS[x.type]||x.type;const o=g.get(k)||{k,n:0,s:0};o.n++;o.s+=x.margin;g.set(k,o)}
-  const rows=[...g.values()].map(o=>({...o,a:o.s/o.n})).sort((a,b)=>b.a-a.a),mx=Math.max(...rows.map(r=>r.a),0.0001),all=l.reduce((a,x)=>a+x.margin,0)/l.length;
-  el.innerHTML=`<div class="br"><div class="brh"><b>Moyenne générale</b><span class="mut">${l.length} mesure${l.length>1?'s':''}</span><span class="num neg">${esc(pct1(all))}</span></div></div>`+
-    rows.map(r=>`<div class="br"><div class="brh"><b>${esc(r.k)}</b><span class="mut">${r.n} mesure${r.n>1?'s':''}</span><span class="num">${esc(pct1(r.a))}</span></div><div class="track one"><i class="m" style="width:${(r.a/mx*100).toFixed(1)}%"></i></div></div>`).join('');
+  const l=bets().filter(b=>inPer(b.date)&&isFinite(betMargin(b)));
+  if(!l.length){el.innerHTML='<p class="empty">Aucune marge calculée pour l\'instant. Quand tu entres ou modifies un pari, ajoute la cote de l\'autre issue (champ « Cote de l\'autre issue ») : la marge de ce pari sera calculée et ajoutée ici.</p>';return}
+  const g=new Map();for(const b of l){const k=mktLbl(b);const o=g.get(k)||{k,n:0,s:0};o.n++;o.s+=betMargin(b);g.set(k,o)}
+  const rows=[...g.values()].map(o=>({...o,a:o.s/o.n})).sort((a,b)=>b.a-a.a),mx=Math.max(...rows.map(r=>r.a),0.0001),all=l.reduce((a,b)=>a+betMargin(b),0)/l.length;
+  el.innerHTML=`<div class="br"><div class="brh"><b>Moyenne générale</b><span class="mut">${l.length} pari${l.length>1?'s':''}</span><span class="num neg">${esc(pct1(all))}</span></div></div>`+
+    rows.map(r=>`<div class="br"><div class="brh"><b>${esc(r.k)}</b><span class="mut">${r.n} pari${r.n>1?'s':''}</span><span class="num">${esc(pct1(r.a))}</span></div><div class="track one"><i class="m" style="width:${(r.a/mx*100).toFixed(1)}%"></i></div></div>`).join('');
 }
-$('#mgType').innerHTML=MGTYPES.map(([k,,sh])=>`<option value="${k}">${esc(sh)}</option>`).join('');
-inputsHTML('mg',mgN,'Cote issue');inputsHTML('cb',cbN,'Cote sélection');
-$('#mgType').addEventListener('change',()=>{if($('#mgType').value==='reg'&&mgN<3){mgN=3;inputsHTML('mg',mgN,'Cote issue')}mgCountTxt();calcMarg()});
-$('#mgAdd').addEventListener('click',()=>{if(mgN<8){mgN++;inputsHTML('mg',mgN,'Cote issue');calcMarg()}});
-$('#mgDel').addEventListener('click',()=>{if(mgN>2){mgN--;inputsHTML('mg',mgN,'Cote issue');calcMarg()}});
-$('#mgIn').addEventListener('input',calcMarg);
-$('#mgSave').addEventListener('click',()=>{const r=calcMarg();if(!r)return;save({id:uid('m'),kind:'margin',type:$('#mgType').value,margin:+r.m.toFixed(5),odds:r.o.map(x=>+x.toFixed(3)),date:today(),ts:Date.now()});toast('Marge enregistrée : '+pct1(r.m));$$('#mgIn input').forEach(i=>i.value='');calcMarg();mgCountTxt()});
-['hTeam','hSide','hType'].forEach(id=>$('#'+id).addEventListener('change',histRows));$('#hOdds').addEventListener('input',histRows);
-$('#hTeam').innerHTML='<option value="">Peu importe</option>'+Object.keys(TEAMS).sort().map(k=>`<option value="${k}">${k} · ${esc(TEAMS[k])}</option>`).join('');
-$('#cbAdd').addEventListener('click',()=>{if(cbN<8){cbN++;inputsHTML('cb',cbN,'Cote sélection');calcCombo()}});
-$('#cbDel').addEventListener('click',()=>{if(cbN>2){cbN--;inputsHTML('cb',cbN,'Cote sélection');calcCombo()}});
-$('#cbIn').addEventListener('input',calcCombo);$('#cbStake').addEventListener('input',calcCombo);$('#cbMarg').addEventListener('input',calcCombo);
-calcMarg();
+function betWarnings(){
+  const E=fb.elements,t=curSide==='home'?E.home.value:curSide==='away'?E.away.value:'',ty=E.mkt.value&&E.mkt.value!=='other'?MKS[E.mkt.value]:'';
+  const done=bets().filter(b=>b.status!=='pending'&&b.status!=='void'&&b.id!==editId);
+  const st=l=>{let n=0,w=0,sk=0,net=0;for(const b of l){const p=profit(b);n++;sk+=+b.stake||0;net+=p;if(p>0)w++}return{n,w,sk,net,roi:sk?net/sk:0}};
+  const bad=r=>r.n>=3&&r.net<0&&(r.roi<=-0.15||r.w/r.n<0.35);
+  const out=[];
+  if(t){const r=st(done.filter(b=>sideTeam(b)===t));if(bad(r))out.push(`Quand tu mises sur <b>${esc(t)}</b> : ${r.n} paris, ${r.w} gagné${r.w>1?'s':''}, <b>${esc(smoney(r.net))}</b> (ROI ${esc(pct(r.roi))}).`)}
+  if(ty){const r=st(done.filter(b=>mktLbl(b)===ty));if(bad(r))out.push(`En <b>${esc(ty)}</b> : ${r.n} paris, ${r.w} gagné${r.w>1?'s':''}, <b>${esc(smoney(r.net))}</b> (ROI ${esc(pct(r.roi))}).`)}
+  return out;
+}
 let tt,undoFn=null;function toast(m,undo){const t=$('#toast');t.textContent=m;undoFn=undo||null;if(undo){const u=document.createElement('button');u.textContent='Annuler';u.id='undo';t.appendChild(u)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true;undoFn=null},undo?5000:2200)}
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;

@@ -2,7 +2,7 @@
 // Aucune donnée de paris ne passe ici : elles restent dans le stockage local du téléphone.
 // Page principale : on essaie d'abord la version en ligne (mise à jour immédiate), sinon la copie gardée.
 // Autres fichiers (police, icônes) : copie gardée d'abord, rafraîchie en arrière-plan.
-const C='paris-lnh-r5';
+const C='paris-lnh-r7';
 const FILES=['./','index.html','archivo.woff2','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
