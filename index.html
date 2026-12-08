@@ -169,7 +169,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 16 (8 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 1 (8 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -419,7 +419,8 @@ function useLocal(msg){
   applySettings();setSync(msg);render();
 }
 function persistLocal(){try{localStorage.setItem(LKEY,JSON.stringify([...items.values()]))}catch(e){}}
-function majConnexion(){setSync(navigator.onLine?'Données sur l\'iPhone · Online':'Données sur l\'iPhone · Offline')}
+const APPV='1';
+function majConnexion(){setSync((navigator.onLine?'Données sur l\'iPhone · Online':'Données sur l\'iPhone · Offline')+' · v.'+APPV)}
 window.addEventListener('online',majConnexion);window.addEventListener('offline',majConnexion);
 function initStore(){
   useLocal('Données sur l\'iPhone');majConnexion();
