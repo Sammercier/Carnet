@@ -42,7 +42,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .top h1{font-size:22px;font-weight:800;font-stretch:100%;color:#fff;letter-spacing:-.01em}
 .sync{font-size:13px;color:rgb(255 255 255/.75);padding-left:25px}
 .lamp{flex:none;width:13px;height:13px;border-radius:50%;background:#4a5185;transition:background .3s,box-shadow .3s}.lamp.on{background:#ff3b4a;box-shadow:0 0 0 3px rgb(255 59 74/.25),0 0 14px 4px rgb(255 59 74/.65);animation:goal 1.1s ease-in-out 3}@keyframes goal{50%{box-shadow:0 0 0 7px rgb(255 59 74/.12),0 0 28px 12px rgb(255 59 74/.85)}}
-.view[hidden]{display:none}
+.view[hidden]{display:none}.view{min-height:100vh;min-height:100lvh}
 .hero{padding:16px 0 6px}
 .hero .lbl{font-size:15px;color:var(--mut)}
 .big{font-size:clamp(54px,17vw,100px);font-weight:800;font-stretch:72%;line-height:.95;letter-spacing:-.01em;margin:4px 0 8px}
@@ -169,6 +169,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
+  <p class="note" style="margin-top:14px">Version de l'app : 14 (8 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -880,7 +881,7 @@ const ch=$('#chart');ch.addEventListener('pointermove',onPoint);ch.addEventListe
 const roChart=new ResizeObserver(()=>drawChart());roChart.observe(ch);
 window.addEventListener('hashchange',show);
 show();render();initStore();showBk();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update()}catch(e){}}).catch(()=>{});
 }
 </script>
 </body>
