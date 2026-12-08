@@ -174,7 +174,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 7 (8 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 8 (8 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -609,10 +609,8 @@ function renderStats(){
     ['Cote moyenne',isFinite(r.avgOdds)?fodds(r.avgOdds):'—',''],
     ['Meilleure série',r.sw?r.sw+' gagné'+(r.sw>1?'s':''):'—','de suite'],
     ['Pire série',r.sl?r.sl+' perdu'+(r.sl>1?'s':''):'—','de suite'],
-    ['Pire creux',r.dd?'−'+money(r.dd):'—','du sommet au plus bas'],
-    ['Meilleur pari',r.best&&profit(r.best)>0?smoney(profit(r.best)):'—',r.best&&profit(r.best)>0?[betTitle(r.best),matchStr(r.best)].filter(Boolean).join(' · '):''],
     ['Pire pari',r.worst&&profit(r.worst)<0?smoney(profit(r.worst)):'—',r.worst&&profit(r.worst)<0?[betTitle(r.worst),matchStr(r.worst)].filter(Boolean).join(' · '):''],
-    ['Dépôts − retraits',smoney(r.dep-r.wd),'sur la période']
+    ['Meilleur pari',r.best&&profit(r.best)>0?smoney(profit(r.best)):'—',r.best&&profit(r.best)>0?[betTitle(r.best),matchStr(r.best)].filter(Boolean).join(' · '):'']
   ];
   $('#sKpi').innerHTML=k.map(([a,b,c])=>`<div><span>${a}</span><b class="num">${esc(b)}</b>${c?`<small>${esc(c)}</small>`:''}</div>`).join('');
   const net=(a,b)=>b.net-a.net;
