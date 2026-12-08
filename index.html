@@ -38,8 +38,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 <body>
 
 <style>
-.top{background:var(--blueb);color:#fff;border-bottom:4px solid var(--red);padding:calc(env(safe-area-inset-top) + 30px) 0 18px}.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}.top h1{display:flex;align-items:center;gap:12px;white-space:nowrap}.ttl{display:flex;flex-direction:column;gap:3px}.thm{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgb(255 255 255/.12);color:#fff}.thm svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.top h1{font-size:22px;font-weight:800;font-stretch:100%;color:#fff;letter-spacing:-.01em}
+.top{background:var(--blueb);color:#fff;border-bottom:4px solid var(--red);padding:calc(env(safe-area-inset-top) + 30px) 0 18px}.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}.top h1{display:flex;align-items:center;gap:12px;white-space:nowrap}.ttl{display:flex;flex-direction:column;gap:3px}.thm{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgb(255 255 255/.12);color:#fff}.thm svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tbtns{display:flex;gap:8px;flex:none}.thm[aria-pressed=true]{background:#fff;color:var(--blueb)}
+.top h1{font-size:clamp(18px,5.4vw,22px);font-weight:800;font-stretch:100%;color:#fff;letter-spacing:-.01em}.ttl{min-width:0}
 .sync{font-size:13px;color:rgb(255 255 255/.75);padding-left:25px}
 .lamp{flex:none;width:13px;height:13px;border-radius:50%;background:#4a5185;transition:background .3s,box-shadow .3s}.lamp.on{background:#ff3b4a;box-shadow:0 0 0 3px rgb(255 59 74/.25),0 0 14px 4px rgb(255 59 74/.65);animation:goal 1.1s ease-in-out 3}@keyframes goal{50%{box-shadow:0 0 0 7px rgb(255 59 74/.12),0 0 28px 12px rgb(255 59 74/.85)}}
 .view[hidden]{display:none}.view{min-height:100vh;min-height:100lvh}
@@ -60,7 +60,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .b.pri{background:var(--blueb);border-color:var(--blueb);color:#fff}
 </style>
 
-<header class="top"><div class="wrap"><div class="ttl"><h1><span class="lamp" id="lamp" title="Lumière de but : allumée quand tu es en profit"></span>Carnet de paris LNH</h1><span class="sync" id="sync">Chargement…</span></div><button class="thm" id="thmBtn" aria-label="Mode nuit"><svg viewBox="0 0 24 24" id="thmIco"></svg></button></div></header>
+<header class="top"><div class="wrap"><div class="ttl"><h1><span class="lamp" id="lamp" title="Lumière de but : allumée quand tu es en profit"></span>Carnet de paris LNH</h1><span class="sync" id="sync">Chargement…</span></div><div class="tbtns"><button class="thm" id="hideBtn" aria-label="Cacher les montants" aria-pressed="false"><svg viewBox="0 0 24 24" id="hideIco"></svg></button><button class="thm" id="thmBtn" aria-label="Mode nuit"><svg viewBox="0 0 24 24" id="thmIco"></svg></button></div></div></header>
 <div class="wrap">
 
 
@@ -72,6 +72,44 @@ button{cursor:pointer;border:0;background:none;padding:0}
   </div>
   <div id="dWelcome" class="btns" style="margin-top:14px"><button class="b pri" data-newtx="dep">Ajouter un dépôt</button><button class="b" data-newbet>Ajouter un pari</button></div>
   <div class="eq" id="dEq"></div>
+<style>
+.facts{margin-top:24px}
+.fscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-radius:14px;overscroll-behavior-x:contain}
+.fscroll::-webkit-scrollbar{display:none}
+.fcard{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;background:var(--blueb);color:#fff;border-radius:14px;border-bottom:5px solid var(--red);padding:18px 20px 20px;min-height:176px;display:flex;flex-direction:column;gap:10px}
+.fcard .ft{font-size:13px;font-weight:600;color:rgb(255 255 255/.72)}
+.fcard p{margin:0;font-size:19px;line-height:1.42;font-weight:500;text-wrap:pretty}
+.fcard p+p{font-size:16px;color:rgb(255 255 255/.85)}
+.fcard b{font-weight:800;white-space:nowrap}.fcard .fp{color:#5fe39d}.fcard .fn{color:#ff9ba6}
+.fnav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+.fnav[hidden]{display:none}
+.fnav button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--blue)}
+.fnav button:disabled{opacity:.3}
+.fnav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fdots{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:70%}
+.fdots i{width:7px;height:7px;border-radius:4px;background:var(--line);transition:width .2s,background .2s}
+.fdots i.on{width:20px;background:var(--blue)}
+</style>
+<style>
+.risk{margin-top:22px;background:var(--bg);border:1px solid var(--line);border-top:5px solid var(--pos);border-radius:14px;padding:16px 18px 14px}
+.risk.r1{border-top-color:#e09a00}.risk.r2{border-top-color:var(--neg)}
+.risk h3{margin:0 0 4px;font-size:19px;font-weight:800;font-stretch:112%}
+.risk .rsub{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.rk{padding:11px 0;border-top:1px solid var(--line)}
+.rk p{margin:0;font-size:16px;line-height:1.45}
+.rk p+p{margin-top:3px;font-size:14px;color:var(--mut)}
+.rk b{white-space:nowrap}
+.rlvl{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-right:6px;vertical-align:2px;color:#fff;background:#c98a00}
+.rlvl.h{background:var(--neg)}.rlvl.i{background:var(--mut)}
+.rhelp{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:14px;line-height:1.5}
+.rhelp a{color:var(--blue);font-weight:700}
+.rok{font-size:14px;color:var(--mut);margin:0}
+</style>
+  <div class="risk" id="risk"></div>
+  <div class="facts" id="facts" aria-roledescription="carrousel" aria-label="Constats sur tes paris">
+    <div class="fscroll" id="fScroll" tabindex="0"></div>
+    <div class="fnav"><button id="fPrev" aria-label="Constat précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="fdots" id="fDots"></span><button id="fNext" aria-label="Constat suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  </div>
 
 <style>
 .chartcard{margin-top:26px}
@@ -174,7 +212,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 8 (8 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 11 (8 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -366,8 +404,10 @@ button{cursor:pointer;border:0;background:none;padding:0}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NF=new Intl.NumberFormat('fr-CA',{style:'currency',currency:'CAD'});
-const money=v=>NF.format(v||0);
-const smoney=v=>(v>0.004?'+':v<-0.004?'−':'')+NF.format(Math.abs(v||0));
+let HIDE=false;try{HIDE=localStorage.getItem('carnet-paris-hide')==='1'}catch(e){}
+const MASK='••••\u00a0$';
+const money=v=>HIDE?MASK:NF.format(v||0);
+const smoney=v=>(v>0.004?'+':v<-0.004?'−':'')+(HIDE?MASK:NF.format(Math.abs(v||0)));
 const pct=v=>isFinite(v)?(v>0?'+':'')+(v*100).toFixed(1).replace('.',',')+' %':'—';
 const pct0=v=>isFinite(v)?Math.round(v*100)+' %':'—';
 const cls=v=>v>0.004?'pos':v<-0.004?'neg':'';
@@ -496,7 +536,7 @@ function series(){
   return out;
 }
 function ticks(lo,hi,n){const raw=(hi-lo)/n,mag=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/mag,st=(f<1.5?1:f<3?2:f<7?5:10)*mag;const o=[];for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)o.push(+v.toFixed(6));return o}
-const kfmt=v=>Math.abs(v)>=1000?(v/1000).toFixed(1).replace('.',',')+' k$':Math.round(v)+' $';
+const kfmt=v=>HIDE?'•••':Math.abs(v)>=1000?(v/1000).toFixed(1).replace('.',',')+' k$':Math.round(v)+' $';
 function drawChart(){
   const s=$('#chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
   $('#rd').hidden=pts.length<2;
@@ -547,13 +587,14 @@ function renderDash(){
   $('#dBank').textContent=money(r.bank);
   $('#dSub').textContent=r.pendingN?`dont ${money(r.pending)} en jeu sur ${r.pendingN} pari${r.pendingN>1?'s':''} · ${money(r.avail)} disponible`:(r.dep||r.wd?`Déposé net : ${money(r.dep-r.wd)}`:'');
   $('#dEq').innerHTML=eqHTML(r);
+  renderFacts();renderRisk();
   $('#lamp').classList.toggle('on',r.net>0.004);
   pts=series();drawChart();
   const lim=+settings.limit||0,mo=today().slice(0,7),mDep=ts.filter(t=>t.type==='dep'&&(t.date||'').startsWith(mo)).reduce((a,t)=>a+(+t.amount||0),0);
   const mt=$('#dMeter');mt.hidden=!lim;
   if(lim)mt.innerHTML=`<div style="display:flex;justify-content:space-between;font-size:15px"><span>Dépôts ce mois-ci</span><b class="num ${mDep>lim?'neg':''}">${esc(money(mDep))} / ${esc(money(lim))}</b></div><div class="bar"><i class="${mDep>lim?'over':''}" style="width:${Math.min(100,mDep/lim*100).toFixed(1)}%"></i></div>`;
   const pend=bs.filter(b=>b.status==='pending').sort(byDate);
-  $('#pendSum').textContent=pend.length?`${pend.length} pari${pend.length>1?'s':''} · ${money(r.pending)} en jeu · gain possible ${smoney(pend.reduce((a,b)=>a+b.stake*(b.odds-1),0))}. Touche ✓ si gagné, ✕ si perdu.`:'';
+  $('#pendSum').textContent=pend.length?`${pend.length} pari${pend.length>1?'s':''} · ${money(r.pending)} en jeu · gain possible ${smoney(pend.reduce((a,b)=>a+b.stake*(b.odds-1),0))}`:'';
   $('#dPend').innerHTML=pend.length?pend.map(b=>betRow(b,true)).join(''):'<li class="empty">Aucun pari en cours. Ajoute-en un avec « + Pari ».</li>';
 }
 let bFilter='done';
@@ -783,6 +824,10 @@ function celebrate(b){
   clearTimeout(goalT);goalT=setTimeout(()=>{g.hidden=true},2800);
 }
 $('#goal').addEventListener('click',()=>{clearTimeout(goalT);$('#goal').hidden=true});
+const EYE='<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',EYEOFF='<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 6.7C3.8 8.4 2 12 2 12s3.6 6.5 10 6.5c1.8 0 3.4-.5 4.7-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
+function applyHide(){$('#hideIco').innerHTML=HIDE?EYEOFF:EYE;const b=$('#hideBtn');b.setAttribute('aria-pressed',String(HIDE));b.setAttribute('aria-label',HIDE?'Afficher les montants':'Cacher les montants')}
+$('#hideBtn').addEventListener('click',()=>{HIDE=!HIDE;try{localStorage.setItem('carnet-paris-hide',HIDE?'1':'0')}catch(e){}applyHide();render();toast(HIDE?'Montants cachés':'Montants affichés')});
+applyHide();
 $('#thmBtn').addEventListener('click',()=>{const nt=isDark()?'light':'dark';settings={...settings,theme:nt};$('#fSet').elements.theme.value=nt;applyTheme(nt);save({id:'settings',kind:'settings',...settings})});
 
 /* ---------- importation Mise-o-jeu ---------- */
@@ -908,6 +953,148 @@ function betWarnings(){
   if(t){const r=st(done.filter(b=>sideTeam(b)===t));if(bad(r))out.push(`Quand tu mises sur <b>${esc(t)}</b> : ${r.n} paris, ${r.w} gagné${r.w>1?'s':''}, <b>${esc(smoney(r.net))}</b> (ROI ${esc(pct(r.roi))}).`)}
   if(ty){const r=st(done.filter(b=>mktLbl(b)===ty));if(bad(r))out.push(`En <b>${esc(ty)}</b> : ${r.n} paris, ${r.w} gagné${r.w>1?'s':''}, <b>${esc(smoney(r.net))}</b> (ROI ${esc(pct(r.roi))}).`)}
   return out;
+}
+
+/* ---------- carte de constats (glisser) ---------- */
+let factIdx=0;
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const ART={COL:"l'",MIN:'le ',TBL:'le ',SEA:'le ',UTA:'le '};
+const teamArt=k=>TEAMS[k]?(ART[k]||'les ')+TEAMS[k]:k;
+function buildFacts(){
+  const all=bets().slice().sort(byDate),done=all.filter(b=>b.status!=='pending'&&b.status!=='void'),pend=all.filter(b=>b.status==='pending');
+  const S=v=>`<b class="${v>0.004?'fp':v<-0.004?'fn':''}">${esc(smoney(v))}</b>`,M=v=>`<b>${esc(money(v))}</b>`,B=t=>`<b>${esc(t)}</b>`;
+  const pl=(n,w)=>n+' '+w+(n>1?'s':'');
+  const sum=l=>{let n=0,w=0,st=0,net=0,imp=0;for(const b of l){const p=profit(b);n++;st+=+b.stake||0;net+=p;if(p>0)w++;imp+=1/(+b.odds||2)}return{n,w,st,net,roi:st?net/st:0,imp:n?imp/n:0}};
+  const F=[];const add=(pri,t,...ps)=>F.push({pri,t,h:ps.filter(Boolean).map(p=>'<p>'+p+'</p>').join('')});
+  if(!all.length){add(1,'Bienvenue','Ajoute tes premiers paris : des constats sur tes résultats et tes habitudes apparaîtront ici.');return F}
+  const T=sum(done);
+  // où tu en es
+  if(done.length)add(80,'Où tu en es',`Depuis le ${esc(fdate(done[0].date))}, tu es à ${S(T.net)} sur ${pl(T.n,'pari')} réglé${T.n>1?'s':''}.`,`Ça donne un ROI de ${B(pct(T.roi))} sur ${M(T.st)} misés.`);
+  // en jeu
+  if(pend.length){const st=pend.reduce((a,b)=>a+(+b.stake||0),0),g=pend.reduce((a,b)=>a+b.stake*(b.odds-1),0);add(90,'En jeu maintenant',`Tu as ${M(st)} en jeu sur ${pl(pend.length,'pari')}.`,`S'il${pend.length>1?'s passent tous':' passe'}, tu gagnes ${S(g)}.`)}
+  // série en cours + meilleure série
+  {let k=0,w=null;for(let i=done.length-1;i>=0;i--){const p=profit(done[i]);if(Math.abs(p)<0.005)continue;const ww=p>0;if(w===null)w=ww;if(ww!==w)break;k++}
+   let best=0,c=0;for(const b of done){const p=profit(b);if(p>0){c++;best=Math.max(best,c)}else if(p<0)c=0}
+   if(k>=2&&w)add(k>=3?85:55,'Série en cours',`${B(k+' victoires')} de suite !`,best>k?`Ta meilleure série jusqu'ici est de ${best}.`:`C'est ta meilleure série jusqu'ici.`);
+   if(k>=2&&w===false)add(k>=3?95:60,'Série en cours',`Tu es sur une série de ${B(k+' défaites')} de suite.`,k>=3?'Ça peut valoir la peine de prendre une pause avant le prochain pari.':'')}
+  // tendance récente
+  if(done.length>=8){const n=done.length>=15?10:5,r=sum(done.slice(-n)),d=r.roi-T.roi;
+    add(Math.abs(d)>0.15?72:45,'Ta tendance',`Sur tes ${n} derniers paris : ${pl(r.w,'gagné')}, ${S(r.net)}.`,`${d>0.05?'Mieux':d<-0.05?'Moins bien':'À peu près comme'} que ta moyenne (ROI ${esc(pct(r.roi))} contre ${esc(pct(T.roi))}).`)}
+  {const c=new Date();c.setDate(c.getDate()-7);const cut=ymd(c),wk=done.filter(b=>b.date>=cut);
+   if(wk.length>=2){const r=sum(wk);add(48,'Les 7 derniers jours',`Cette semaine : ${pl(r.n,'pari')} réglé${r.n>1?'s':''}, ${pl(r.w,'gagné')}.`,`Bilan de la semaine : ${S(r.net)}.`)}}
+  // après une perte
+  {const aL=[],aW=[];for(let i=1;i<all.length;i++){const p=profit(all[i-1]);if(all[i-1].status==='pending'||all[i-1].status==='void'||Math.abs(p)<0.005)continue;(p<0?aL:aW).push(+all[i].stake||0)}
+   if(aL.length>=3&&aW.length>=3){const l=aL.reduce((a,x)=>a+x,0)/aL.length,w=aW.reduce((a,x)=>a+x,0)/aW.length,q=l/w;
+     if(q>=1.3)add(q>=1.6?88:68,'Après une défaite',`Après une défaite, ta mise suivante est en moyenne ${B(q.toFixed(1).replace('.',',')+' fois')} plus grosse qu'après une victoire.`,`${esc(money(l))} contre ${esc(money(w))}. C'est le réflexe classique de vouloir se refaire.`);
+     else if(q<=0.8)add(35,'Après une défaite',`Après une défaite, tu mises moins : ${M(l)} en moyenne, contre ${M(w)} après une victoire.`);
+     else add(30,'Après une défaite',`Tes mises restent stables, que tu viennes de gagner ou de perdre.`,`Environ ${esc(money(l))} après une défaite, ${esc(money(w))} après une victoire.`)}}
+  // point fort / point faible : types
+  {const g=groups(done,b=>mktLbl(b)).filter(r=>r.n>=2).sort((a,b)=>b.net-a.net),bt=g[0],wt=g[g.length-1];
+   const ps=[];if(bt&&bt.net>0)ps.push(`Ce qui marche le mieux : ${B(bt.k)}, ${S(bt.net)} en ${pl(bt.n,'pari')}.`);if(wt&&wt!==bt&&wt.net<0)ps.push(`Ce qui te coûte le plus : ${B(wt.k)}, ${S(wt.net)} en ${pl(wt.n,'pari')}.`);
+   if(ps.length)add(65,'Tes sortes de paris',...ps)}
+  // équipes
+  {const g=groups(done,b=>sideTeam(b)||null).filter(r=>r.n>=2).sort((a,b)=>b.net-a.net),bt=g[0],wt=g[g.length-1];
+   const ps=[];if(bt&&bt.net>0)ps.push(`L'équipe qui te rapporte le plus : ${B(teamArt(bt.k))}, ${S(bt.net)}.`);if(wt&&wt!==bt&&wt.net<0)ps.push(`Celle qui te coûte le plus : ${B(teamArt(wt.k))}, ${S(wt.net)}.`);
+   if(ps.length)add(58,'Tes équipes',...ps)}
+  // mises
+  {const c=new Date();c.setDate(c.getDate()-7);const cut=ymd(c),rec=all.filter(b=>b.date>=cut),old=all.filter(b=>b.date<cut),av=l=>l.reduce((a,b)=>a+(+b.stake||0),0)/l.length;
+   if(rec.length>=3&&old.length>=3){const a=av(rec),o=av(old),q=a/o;add(q>=1.5?75:34,'Tes mises',`Ta mise moyenne des 7 derniers jours est de ${M(a)}, contre ${M(o)} avant.`,q>=1.5?'Tes mises ont nettement augmenté.':q<=0.67?'Tu mises moins qu\'avant.':'C\'est assez stable.')}
+   else if(all.length>=3){const a=av(all);add(25,'Tes mises',`Ta mise moyenne est de ${M(a)}.`)}}
+  // toi contre les cotes
+  {const dd=done.filter(b=>Math.abs(profit(b))>=0.005);if(dd.length>=5){const r=sum(dd),rate=r.w/r.n,d=(rate-r.imp)*100;
+    add(42,'Toi contre les cotes',`Tu gagnes ${B(Math.round(rate*100)+' %')} de tes paris, alors que les cotes en prévoyaient ${B(Math.round(r.imp*100)+' %')}.`,d>2?'Tu fais mieux que ce que les cotes annonçaient.':d<-2?'Tu fais moins bien que ce que les cotes annonçaient.':'Tu fais à peu près ce que les cotes annonçaient.')}}
+  // ce mois-ci vs le mois passé
+  {const n=new Date(),cm=ymd(n).slice(0,7),pd=new Date(n.getFullYear(),n.getMonth()-1,1),pm=ymd(pd).slice(0,7);
+   const a=done.filter(b=>(b.date||'').startsWith(cm)),p=done.filter(b=>(b.date||'').startsWith(pm));
+   if(a.length&&p.length)add(50,'Ce mois-ci',`${MOIS[n.getMonth()][0].toUpperCase()+MOIS[n.getMonth()].slice(1)} jusqu'ici : ${S(sum(a).net)}.`,`${MOIS[pd.getMonth()][0].toUpperCase()+MOIS[pd.getMonth()].slice(1)} : ${S(sum(p).net)}.`)}
+  // fun facts
+  {const c=new Map();for(const b of all){const t=sideTeam(b);if(t)c.set(t,(c.get(t)||0)+1)}const top=[...c.entries()].sort((a,b)=>b[1]-a[1])[0];
+   if(top&&top[1]>=2){const r=sum(done.filter(b=>sideTeam(b)===top[0]));add(22,'Fun fact',`L'équipe sur laquelle tu paries le plus : ${B(teamArt(top[0]))}, ${top[1]} fois.`,r.n?`Bilan avec eux : ${pl(r.w,'gagné')} sur ${r.n}, ${S(r.net)}.`:'')}}
+  {const c=Array(7).fill(0);for(const b of all)c[dt(b.date).getDay()]++;const m=Math.max(...c);
+   if(all.length>=5&&m>=2){const d=c.indexOf(m),r=sum(done.filter(b=>dt(b.date).getDay()===d));add(21,'Fun fact',`Tu paries surtout le ${B(JOURS[d])} : ${m} paris.`,r.n?`Ce jour-là, ton bilan est de ${S(r.net)}.`:'')}}
+  {let bw=null;for(const b of done){const p=profit(b);if(p>0&&(!bw||p>profit(bw)))bw=b}
+   if(bw)add(20,'Fun fact',`Ton plus beau coup, le ${esc(fdate(bw.date))} : ${S(profit(bw))} sur ${B(betTitle(bw))}.`,[matchStr(bw),mktLbl(bw),'cote '+fodds(bw.odds)].filter(Boolean).map(esc).join(' · '))}
+  {const W=done.filter(b=>profit(b)>0),L=done.filter(b=>profit(b)<0),av=l=>l.reduce((a,b)=>a+(+b.odds||0),0)/l.length;
+   if(W.length>=2&&L.length>=2)add(19,'Fun fact',`Tes paris gagnants avaient une cote moyenne de ${B(fodds(av(W)))}, tes paris perdants de ${B(fodds(av(L)))}.`)}
+  return F.sort((a,b)=>b.pri-a.pri);
+}
+function renderFacts(){
+  const sc=$('#fScroll');if(!sc)return;const F=buildFacts();
+  sc.innerHTML=F.map((f,i)=>`<article class="fcard" aria-label="${i+1} sur ${F.length}"><span class="ft">${esc(f.t)}</span>${f.h}</article>`).join('');
+  $('#fDots').innerHTML=F.map(()=>'<i></i>').join('');
+  factIdx=Math.min(factIdx,F.length-1);
+  requestAnimationFrame(()=>{if(sc.clientWidth)sc.scrollLeft=factIdx*(sc.clientWidth+12);updFactNav()});
+  $('#facts').querySelector('.fnav').hidden=F.length<2;
+}
+function updFactNav(){const sc=$('#fScroll'),n=sc.children.length,w=sc.clientWidth+12;if(w>12)factIdx=Math.max(0,Math.min(n-1,Math.round(sc.scrollLeft/w)));
+  $$('#fDots i').forEach((d,i)=>d.classList.toggle('on',i===factIdx));$('#fPrev').disabled=factIdx<=0;$('#fNext').disabled=factIdx>=n-1}
+{let raf=0;$('#fScroll').addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(updFactNav)},{passive:true})}
+const goFact=d=>{const sc=$('#fScroll');const n=sc.children.length;factIdx=Math.max(0,Math.min(n-1,factIdx+d));sc.scrollTo({left:factIdx*(sc.clientWidth+12),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+$('#fPrev').addEventListener('click',()=>goFact(-1));$('#fNext').addEventListener('click',()=>goFact(1));
+$('#fScroll').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')goFact(-1);if(e.key==='ArrowRight')goFact(1)});
+
+/* ---------- habitudes de jeu : signaux à surveiller ---------- */
+function riskSignals(){
+  const all=bets().slice().sort(byDate),done=all.filter(b=>b.status!=='pending'&&b.status!=='void'),tx=txs().slice().sort(byDate);
+  const r=compute(bets(),txs()),out=[];const add=(lv,t,...p)=>out.push({lv,t,p:p.filter(Boolean)});
+  const av=l=>l.length?l.reduce((a,x)=>a+x,0)/l.length:0,M=v=>`<b>${esc(money(v))}</b>`,X=q=>`<b>${q.toFixed(1).replace('.',',')} fois</b>`;
+  const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
+  const stakes=all.map(b=>+b.stake||0);
+  // 1. mises de plus en plus grosses
+  if(all.length>=8){const last=stakes.slice(-5),prev=stakes.slice(-15,-5),q=av(last)/av(prev);
+    if(q>=1.5)add(q>=2?2:1,'Tes mises grossissent',`Tes 5 dernières mises font en moyenne ${M(av(last))}, contre ${M(av(prev))} pour les précédentes : ${X(q)} plus.`,'Des mises qui montent peu à peu sont un des premiers signes d\'un jeu qui s\'emballe.')}
+  // 2. vouloir se refaire
+  {const aL=[],aW=[],oL=[],oW=[];for(let i=1;i<all.length;i++){const pb=all[i-1];if(pb.status==='pending'||pb.status==='void')continue;const p=profit(pb);if(Math.abs(p)<0.005)continue;(p<0?aL:aW).push(+all[i].stake||0);(p<0?oL:oW).push(+all[i].odds||0)}
+   if(aL.length>=3&&aW.length>=3){const q=av(aL)/av(aW);if(q>=1.3)add(q>=1.6?2:1,'Envie de te refaire',`Après une défaite, ta mise suivante est ${X(q)} plus grosse qu'après une victoire (${esc(money(av(aL)))} contre ${esc(money(av(aW)))}).`,'Miser plus pour récupérer une perte est le piège le plus courant.')}
+   if(oL.length>=3&&oW.length>=3){const q=av(oL)/av(oW);if(q>=1.3)add(1,'Cotes plus risquées après une perte',`Après une défaite, tu choisis des cotes plus longues : ${esc(fodds(av(oL)))} en moyenne, contre ${esc(fodds(av(oW)))} après une victoire.`,'Viser un gros gain pour effacer une perte augmente le risque d\'en perdre plus.')}}
+  // 3. dépôts fréquents
+  {const dep=tx.filter(t=>t.type==='dep'),w=dep.filter(t=>t.date>=daysAgo(7)),m=dep.filter(t=>t.date>=daysAgo(30));
+   if(w.length>=3)add(w.length>=5?2:1,'Dépôts fréquents',`${w.length} dépôts dans les 7 derniers jours, pour ${M(w.reduce((a,t)=>a+(+t.amount||0),0))}.`,'Redéposer souvent veut dire que le jeu coûte plus que prévu.');
+   else if(m.length>=6)add(1,'Dépôts fréquents',`${m.length} dépôts dans les 30 derniers jours, pour ${M(m.reduce((a,t)=>a+(+t.amount||0),0))}.`);
+   // dépôts en hausse d'un mois à l'autre
+   const n=new Date(),cm=ymd(n).slice(0,7),pm=ymd(new Date(n.getFullYear(),n.getMonth()-1,1)).slice(0,7);
+   const a=dep.filter(t=>(t.date||'').startsWith(cm)).reduce((x,t)=>x+(+t.amount||0),0),p=dep.filter(t=>(t.date||'').startsWith(pm)).reduce((x,t)=>x+(+t.amount||0),0);
+   if(p>0&&a>=p*1.5)add(1,'Dépôts en hausse',`Ce mois-ci, tu as déposé ${M(a)}, contre ${M(p)} le mois passé.`);
+   // dépôt le jour d'une perte
+   const lostDays=new Set(done.filter(b=>profit(b)<0).map(b=>b.date)),dl=dep.filter(t=>lostDays.has(t.date));
+   if(dl.length>=2)add(1,'Dépôts après une perte',`${dl.length} de tes dépôts ont été faits le même jour qu'un pari perdu.`,'Redéposer juste après une perte, c\'est souvent pour continuer à jouer.');
+   // limite mensuelle
+   const lim=+settings.limit||0;if(lim&&a>lim)add(2,'Limite de dépôt dépassée',`Tu as déposé ${M(a)} ce mois-ci, au-delà de ta limite de ${M(lim)}.`)}
+  // 4. pertes par rapport aux dépôts
+  {const bil=r.wd+r.bank-r.dep;if(r.dep>0&&bil<0){const q=-bil/r.dep;if(q>=0.25)add(q>=0.5?2:1,'Pertes importantes',`Ton bilan réel est de ${`<b class="neg">${esc(smoney(bil))}</b>`}, soit ${Math.round(q*100)} % de ce que tu as déposé.`)}}
+  // 5. mises lourdes par rapport à la bankroll
+  {const rec=all.filter(b=>b.date>=daysAgo(14)),bank=Math.max(r.bank,0.01),big=rec.filter(b=>(+b.stake||0)>=bank*0.25);
+   if(big.length){const mx=Math.max(...big.map(b=>+b.stake||0));add(mx>=bank*0.5?2:1,'Mises lourdes',`${big.length===1?'Une mise récente représente':big.length+' mises récentes représentent'} plus du quart de ta bankroll (la plus grosse : ${M(mx)} sur ${esc(money(r.bank))}).`,'On recommande souvent de ne pas dépasser quelques pour cent de sa bankroll par pari.')}}
+  // 6. fréquence en hausse et journées chargées
+  {const w=all.filter(b=>b.date>=daysAgo(7)).length,prev=all.filter(b=>b.date<daysAgo(7)&&b.date>=daysAgo(28)).length/3;
+   if(w>=5&&prev>0&&w>=prev*2)add(1,'Tu paries plus souvent',`${w} paris cette semaine, contre environ ${Math.round(prev)} par semaine avant.`);
+   const c=new Map();for(const b of all){c.set(b.date,(c.get(b.date)||0)+1)}const[dd,mx]=[...c.entries()].filter(([d])=>d>=daysAgo(30)).sort((a,b)=>b[1]-a[1])[0]||[];
+   if(mx>=6)add(1,'Journée très chargée',`Le ${esc(fdate(dd))}, tu as placé ${mx} paris.`,'Beaucoup de paris dans une même journée, c\'est souvent signe qu\'on joue pour l\'action plus que pour l\'analyse.')}
+  // 7. paris la nuit (heure réelle des paris importés)
+  {const night=all.filter(b=>b.src==='moj'&&b.date>=daysAgo(30)&&new Date(b.ts).getHours()<5);
+   if(night.length>=3)add(1,'Paris de nuit',`${night.length} paris placés entre minuit et 5 h dans les 30 derniers jours.`,'Jouer tard, fatigué, mène plus souvent à des décisions impulsives.')}
+  // 8. cotes de plus en plus longues
+  if(all.length>=10){const o=all.map(b=>+b.odds||0),last=av(o.slice(-5)),prev=av(o.slice(-15,-5));if(last>=3&&last>=prev*1.5)add(1,'Cotes de plus en plus longues',`Tes 5 derniers paris ont une cote moyenne de ${esc(fodds(last))}, contre ${esc(fodds(prev))} avant.`,'Les grosses cotes gagnent rarement : elles vident la bankroll plus vite.')}
+  // 9. combos fréquents
+  {const l=all.slice(-20);if(l.length>=6){const c=l.filter(b=>b.mkt==='parlay').length;if(c/l.length>=0.4)add(1,'Beaucoup de combos',`${c} de tes ${l.length} derniers paris sont des combos.`,'La marge de Mise-o-jeu s\'additionne à chaque sélection d\'un combo.')}}
+  // 10. série de défaites en cours
+  {let k=0;for(let i=done.length-1;i>=0;i--){const p=profit(done[i]);if(Math.abs(p)<0.005)continue;if(p<0)k++;else break}
+   if(k>=4)add(k>=6?2:1,'Série de défaites',`Tu viens de perdre ${k} paris de suite.`,'C\'est souvent le moment où l\'envie de se refaire est la plus forte.')}
+  // 11. gains jamais retirés (information)
+  {const bil=r.wd+r.bank-r.dep;if(bil>=50&&r.wd===0&&done.length>=15)add(0,'Gains jamais retirés',`Tu es en profit de ${M(bil)}, mais tu n'as encore rien retiré : tes gains restent en jeu.`)}
+  return out.sort((a,b)=>b.lv-a.lv);
+}
+function renderRisk(){
+  const el=$('#risk');if(!el)return;
+  if(bets().length<3){el.hidden=true;return}el.hidden=false;
+  const l=riskSignals(),hi=l.some(x=>x.lv===2),w=l.some(x=>x.lv===1);
+  el.className='risk'+(hi?' r2':w?' r1':'');
+  const LV=['<span class="rlvl i">Info</span>','<span class="rlvl">À surveiller</span>','<span class="rlvl h">Élevé</span>'];
+  el.innerHTML=`<h3>Habitudes de jeu</h3>`+
+    (l.length?`<p class="rsub">${l.filter(x=>x.lv>0).length?(l.filter(x=>x.lv>0).length+(l.filter(x=>x.lv>0).length>1?' signaux':' signal')+' à surveiller dans ta façon de jouer.'):'Rien d\'inquiétant, une seule remarque.'}</p>`+l.map(x=>`<div class="rk"><p>${LV[x.lv]}<b style="white-space:normal">${esc(x.t)}</b></p>${x.p.map(p=>'<p>'+p+'</p>').join('')}</div>`).join(''):
+     `<p class="rok">Aucun signal à risque pour l'instant. L'app surveille la taille de tes mises, l'envie de te refaire après une perte, tes dépôts, tes pertes par rapport à tes dépôts, la fréquence de tes paris, les paris de nuit, les cotes longues et les combos.</p>`)+
+    (hi?`<div class="rhelp">Si tu sens que le jeu prend trop de place, <b>Jeu : aide et référence</b> répond 24 h sur 24, gratuitement et de façon confidentielle : <a href="tel:5145270140">514 527-0140</a> (Montréal) ou <a href="tel:18004610140">1 800 461-0140</a> (ailleurs au Québec).</div>`:'');
 }
 let tt,undoFn=null;function toast(m,undo){const t=$('#toast');t.textContent=m;undoFn=undo||null;if(undo){const u=document.createElement('button');u.textContent='Annuler';u.id='undo';t.appendChild(u)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true;undoFn=null},undo?5000:2200)}
 document.addEventListener('click',e=>{
