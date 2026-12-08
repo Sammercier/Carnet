@@ -307,18 +307,18 @@ button{cursor:pointer;border:0;background:none;padding:0}
 <datalist id="dlBook"></datalist>
 <div class="toast" id="toast" hidden></div>
 <style>
-.goal{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(circle at 50% 42%,rgb(255 40 60/.6),rgb(25 33 104/.94) 68%);animation:gfade 2.8s ease forwards;overflow:hidden}
+.goal{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(circle at 50% 42%,#a3123a,#192168 70%);animation:gfade 2.8s ease forwards;overflow:hidden}
 .goal[hidden]{display:none}
 .goal canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.glamp{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb3ba,#ff2a3d 45%,#b0001a);box-shadow:0 0 50px 24px rgb(255 42 61/.75);animation:lampf .3s ease-in-out infinite alternate;margin-bottom:10px}
+.glamp{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb3ba,#ff2a3d 45%,#b0001a);box-shadow:0 0 50px 24px rgb(255 42 61/.75);animation:lampf .3s ease-in-out infinite alternate;margin-bottom:10px}
 .gtx{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-stretch:72%;font-size:clamp(84px,27vw,150px);line-height:.9;color:#fff;text-shadow:0 5px 0 #af1e2d,0 10px 30px rgb(0 0 0/.35);animation:pop .55s cubic-bezier(.2,1.7,.4,1) both}
-.gam{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:36px;color:#fff;font-variant-numeric:tabular-nums;animation:pop .55s .12s cubic-bezier(.2,1.7,.4,1) both}
+.gam{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-stretch:72%;font-size:clamp(64px,20vw,120px);line-height:1;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 5px 0 #af1e2d,0 10px 30px rgb(0 0 0/.35);animation:pop .55s .1s cubic-bezier(.2,1.7,.4,1) both;margin-top:6px}
 .gsub{font-size:15px;color:rgb(255 255 255/.85);animation:pop .55s .2s both}
 @keyframes lampf{from{opacity:.55;transform:scale(.93)}to{opacity:1;transform:scale(1.07)}}
 @keyframes pop{from{transform:scale(.2);opacity:0}}
 @keyframes gfade{0%{opacity:0}6%{opacity:1}82%{opacity:1}100%{opacity:0}}
 </style>
-<div class="goal" id="goal" hidden role="status"><canvas id="conf"></canvas><div class="glamp"></div><b class="gtx">BUT!</b><span class="gam" id="goalAmt"></span><span class="gsub" id="goalSub"></span></div>
+<div class="goal" id="goal" hidden role="status"><canvas id="conf"></canvas><div class="glamp"></div><span class="gam" id="goalAmt"></span><span class="gsub" id="goalSub"></span></div>
 
 <script>
 {
