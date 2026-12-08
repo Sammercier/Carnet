@@ -157,7 +157,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 <section class="view" id="v-bank" hidden>
   <h2>Dépôts et retraits</h2>
   <div class="kp" id="kBank"></div>
-  <div class="btns" style="margin-top:16px"><button class="b pri" data-newtx="dep">+ Dépôt</button><button class="b" data-newtx="wd">− Retrait</button></div>
+  <div class="btns" style="margin-top:16px"><button class="b pri" data-newtx="dep">+ Dépôt</button><button class="b" data-newtx="wd">− Retrait</button><button class="b" data-newtx="bonus">+ Bonus</button></div>
   <ul class="list" id="tList" style="margin-top:10px"></ul>
 
   <h2>Réglages</h2>
@@ -169,7 +169,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 1 (8 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 2 (8 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -308,7 +308,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
   </form>
   <form id="fTx" hidden>
     <h3 id="fTxT">Transaction</h3>
-    <div class="seg" id="segTx"><button type="button" data-t="dep">Dépôt</button><button type="button" data-t="wd">Retrait</button></div>
+    <div class="seg" id="segTx"><button type="button" data-t="dep">Dépôt</button><button type="button" data-t="wd">Retrait</button><button type="button" data-t="bonus">Bonus / promo</button></div>
     <div class="g2">
       <label class="field">Montant ($)<input name="amount" required inputmode="decimal" autocomplete="off"></label>
       <label class="field">Date<input name="date" type="date" required></label>
@@ -445,7 +445,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTh
 /* ---------- calculs ---------- */
 function compute(bs,ts){
   const r={gains:0,losses:0,staked:0,dep:0,wd:0,pending:0,pendingN:0,wins:0,lossesN:0,dec:0,impl:0,oddsSum:0,best:null,worst:null,sw:0,sl:0,dd:0,n:bs.length};
-  for(const t of ts){if(t.type==='dep')r.dep+=+t.amount||0;else r.wd+=+t.amount||0}
+  for(const t of ts){const a=+t.amount||0;if(t.type==='dep')r.dep+=a;else if(t.type==='bonus')r.bonus=(r.bonus||0)+a;else r.wd+=a}
   let cw=0,cl=0,cum=0,peak=0,bp=-Infinity,wp=Infinity;
   for(const b of [...bs].sort(byDate)){
     if(b.status==='pending'){r.pending+=+b.stake||0;r.pendingN++;continue}
@@ -461,7 +461,7 @@ function compute(bs,ts){
   }
   r.net=r.gains-r.losses;r.roi=r.staked?r.net/r.staked:NaN;r.rate=r.dec?r.wins/r.dec:NaN;
   r.implRate=r.dec?r.impl/r.dec:NaN;r.avgOdds=r.dec?r.oddsSum/r.dec:NaN;r.avgStake=r.dec?r.staked/r.dec:NaN;
-  r.bank=r.dep-r.wd+r.net;r.avail=r.bank-r.pending;
+  r.bonus=r.bonus||0;r.bank=r.dep-r.wd+r.bonus+r.net;r.avail=r.bank-r.pending;
   return r;
 }
 function eqHTML(r){
@@ -473,7 +473,7 @@ function eqHTML(r){
 /* ---------- graphique ---------- */
 let pts=[],geo=null;
 function series(){
-  const ev=[...txs().map(t=>({date:t.date,ts:t.ts,d:(t.type==='dep'?1:-1)*(+t.amount||0),p:0})),
+  const ev=[...txs().map(t=>({date:t.date,ts:t.ts,d:(t.type==='wd'?-1:1)*(+t.amount||0),p:0})),
     ...bets().filter(b=>b.status!=='pending').map(b=>{const p=profit(b);return{date:b.date,ts:b.ts,d:p,p}})].sort(byDate);
   const out=[];let bank=0,pl=0;
   for(const e of ev){bank+=e.d;pl+=e.p;const l=out[out.length-1];if(l&&l.date===e.date){l.bank=bank;l.pl=pl}else out.push({date:e.date,bank,pl})}
@@ -550,10 +550,10 @@ function renderBets(){
 }
 function renderBank(){
   const ts=txs(),r=compute(bets(),ts);
-  $('#kBank').innerHTML=[['Dépôts',money(r.dep),''],['Retraits',money(r.wd),''],['Déposé net',money(r.dep-r.wd),'sorti de ta poche'],['Bankroll',money(r.bank),'paris en cours inclus'],['Disponible',money(r.avail),'hors mises en jeu'],['Bilan réel',smoney(r.wd+r.bank-r.dep),'retraits + bankroll − dépôts']]
+  $('#kBank').innerHTML=[['Dépôts',money(r.dep),''],['Retraits',money(r.wd),''],['Déposé net',money(r.dep-r.wd),'sorti de ta poche'],['Bonus reçus',money(r.bonus),'argent gratuit, promos'],['Bankroll',money(r.bank),'paris en cours inclus'],['Disponible',money(r.avail),'hors mises en jeu'],['Résultat des paris',smoney(r.net),'gains − pertes'],['Bilan réel',smoney(r.wd+r.bank-r.dep),'paris + bonus']]
     .map(([a,b,c])=>`<div><span>${a}</span><b class="num">${esc(b)}</b>${c?`<small>${c}</small>`:''}</div>`).join('');
   const l=ts.sort(byDate).reverse();
-  $('#tList').innerHTML=l.length?l.map(t=>`<li class="tx"><button class="rowbtn" data-tx="${esc(t.id)}"><span class="bd">${esc(fdate(t.date))}</span><span class="bm"><b>${t.type==='dep'?'Dépôt':'Retrait'}</b><small>${esc([t.book,t.note].filter(Boolean).join(' · '))}</small></span><span class="rr"><span class="res num ${t.type==='dep'?'':'mut'}">${t.type==='dep'?'+':'−'}${esc(money(t.amount))}</span></span></button></li>`).join(''):'<li class="empty">Aucune transaction.</li>';
+  $('#tList').innerHTML=l.length?l.map(t=>`<li class="tx"><button class="rowbtn" data-tx="${esc(t.id)}"><span class="bd">${esc(fdate(t.date))}</span><span class="bm"><b>${t.type==='dep'?'Dépôt':t.type==='bonus'?'Bonus':'Retrait'}</b><small>${esc([t.book,t.note].filter(Boolean).join(' · '))}</small></span><span class="rr"><span class="res num ${t.type==='wd'?'mut':t.type==='bonus'?'pos':''}">${t.type==='wd'?'−':'+'}${esc(money(t.amount))}</span></span></button></li>`).join(''):'<li class="empty">Aucune transaction.</li>';
 }
 let per='all';
 function inPer(d){
@@ -689,7 +689,7 @@ ft.addEventListener('submit',e=>{
   if(!(a>0)){const x=$('#txErr');x.hidden=false;x.textContent='Montant invalide.';return}
   const old=editId?items.get(editId):null;
   const t={id:old?old.id:uid('t'),kind:'tx',ts:old?.ts||Date.now(),type:curTx,amount:+a.toFixed(2),date:E.date.value||today(),book:E.book.value.trim(),note:E.note.value.trim()};
-  closeSheet();save(t);toast(curTx==='dep'?'Dépôt enregistré':'Retrait enregistré');
+  closeSheet();save(t);toast(curTx==='dep'?'Dépôt enregistré':curTx==='bonus'?'Bonus enregistré':'Retrait enregistré');
 });
 function armDel(btn){
   if(btn.dataset.arm){const id=editId;closeSheet();if(id)del(id);toast('Supprimé');return}
@@ -712,7 +712,7 @@ const csvq=v=>{const s=String(v??'');return /[",;\n]/.test(s)?'"'+s.replace(/"/g
 $('#btnCsv').addEventListener('click',()=>{
   const rows=[['type','date','visiteur','domicile','marche','equipe_pariee','detail','en_direct','bookmaker','cote_decimale','mise','statut','retour_cashout','resultat','montant','note']];
   for(const b of bets().sort(byDate))rows.push(['pari',b.date,b.away||'',b.home||'',mktLbl(b),sideTeam(b),b.pick||b.evt||'',b.live?'oui':'non',b.book,b.odds,b.stake,STATUS[b.status],b.ret??'',profit(b).toFixed(2),'',b.note]);
-  for(const t of txs().sort(byDate))rows.push([t.type==='dep'?'depot':'retrait',t.date,'','','','','','',t.book,'','','','','',t.amount,t.note]);
+  for(const t of txs().sort(byDate))rows.push([t.type==='dep'?'depot':t.type==='bonus'?'bonus':'retrait',t.date,'','','','','','',t.book,'','','','','',t.amount,t.note]);
   copy(rows.map(r=>r.map(csvq).join(',')).join('\n'),'CSV copié');
 });
 $('#btnJson').addEventListener('click',()=>{copy(JSON.stringify([...items.values()]),'Sauvegarde copiée');markBk()});
