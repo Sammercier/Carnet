@@ -420,7 +420,7 @@ function useLocal(msg){
 }
 function persistLocal(){try{localStorage.setItem(LKEY,JSON.stringify([...items.values()]))}catch(e){}}
 const APPV='1';
-function majConnexion(){setSync((navigator.onLine?'Données sur l\'iPhone · Online':'Données sur l\'iPhone · Offline')+' · v.'+APPV)}
+function majConnexion(){setSync((navigator.onLine?'Données sur l\'iPhone · Online':'Données sur l\'iPhone · Offline'))}
 window.addEventListener('online',majConnexion);window.addEventListener('offline',majConnexion);
 function initStore(){
   useLocal('Données sur l\'iPhone');majConnexion();
