@@ -169,7 +169,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 14 (8 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 16 (8 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -778,10 +778,11 @@ function mapMkt(t){const s=String(t||'').toLowerCase();
   if(/écart/.test(s))return/additionnel/.test(s)?'pladd':'pl';
   if(/lancers/.test(s)){if(/total/.test(s))return/période/.test(s)?'shot1':'shotm';if(/joueur/.test(s))return'shotp';return'shott'}
   if(/mises en échec/.test(s))return'hits';
+  if(/pair/.test(s))return'';
   if(/total de buts/.test(s))return/équipe/.test(s)?'tteam':/additionnel/.test(s)?'totadd':'tot';
   if(/temps du premier but/.test(s))return'ftime';
   if(/premier but/.test(s))return'fg';
-  if(/première période|1re période/.test(s))return/total/.test(s)?'per':'p1win';
+  if(/première période|1re période|1ère période/.test(s)&&!/sans accorder/.test(s))return/total/.test(s)?'per':'p1win';
   if(/pointage exact/.test(s))return'exact';
   if(/marge/.test(s))return'marg';
   if(/points|pointeur/.test(s))return'prop';
@@ -798,18 +799,19 @@ function parseMOJ(txt){
 function blockToBet(k){
   const[,dd,mm,yy,hh,mi,ss]=k.d;const D=pad2(dd),M=pad2(mm);
   const date=yy+'-'+M+'-'+D,ts=new Date(+yy,+mm-1,+dd,+hh,+mi,+(ss||0)).getTime();
-  let sel='',odds=NaN,orig=null,market='',title='',home='',away='',stake=NaN,ret=NaN,status='pending',live=false,boosted=false;
+  let stat=false,guess=false,sel='',odds=NaN,orig=null,market='',title='',home='',away='',stake=NaN,ret=NaN,status='pending',live=false,boosted=false;
   const L=k.L;
   for(let i=0;i<L.length;i++){const l=L[i];let m;
     if(isNaN(odds)&&(m=l.match(/^(.*?)\s*@\s*(\d+[.,]\d+)\s*$/))){sel=m[1].trim();odds=num(m[2]);if(/bonifi/i.test(sel)){boosted=true;sel=''}continue}
     if((m=l.match(/^Cote\s+(\d+[.,]\d+)$/i))){orig=num(m[1]);continue}
     if(/^Mise\s*:/i.test(l)){const r=l.replace(/^Mise\s*:/i,'').trim();if(r)stake=money2(r);else{stake=money2(L[i+1]);i++}continue}
+    if(/^Retour\s+potentiel/i.test(l)){status='pending';stat=true;if(!/\d/.test(l))i++;continue}
     if(/^Retour\s*:/i.test(l)){const r=l.replace(/^Retour\s*:/i,'').trim();if(r)ret=money2(r);else{ret=money2(L[i+1]);i++}continue}
-    if(/^gagn[ée]e?$/i.test(l)){status='won';continue}
-    if(/^perdue?$/i.test(l)){status='lost';continue}
-    if(/^(rembours[ée]e?|annul[ée]e?)$/i.test(l)){status='void';continue}
-    if(/^encaiss/i.test(l)){status='cash';continue}
-    if(/^en cours$/i.test(l)){status='pending';continue}
+    if(/^gagn[ée]e?$/i.test(l)){status='won';stat=true;continue}
+    if(/^perdue?$/i.test(l)){status='lost';stat=true;continue}
+    if(/^(rembours[ée]e?|annul[ée]e?)$/i.test(l)){status='void';stat=true;continue}
+    if(/^encaiss/i.test(l)){status='cash';stat=true;continue}
+    if(/^(en cours|en attente)$/i.test(l)){status='pending';stat=true;continue}
     if((m=l.match(/^(.+?\([^)]+\))\s+à\s+(.+?\([^)]+\))$/))){away=teamAbbr(m[1]);home=teamAbbr(m[2]);continue}
     if(/^(NHL|LNH)$/i.test(l))continue;
     if(/en direct/i.test(l))live=true;
@@ -818,14 +820,19 @@ function blockToBet(k){
     if(!market){market=l;continue}
   }
   if(!(odds>1)||!(stake>0))return null;
+  if(!stat&&ret>=0&&!isNaN(ret)){guess=true;if(ret<0.005)status='lost';else if(Math.abs(stake*odds-ret)<0.02)status='won';else if(Math.abs(ret-stake)<0.005)status='void';else{status='cash'}}
   if(status==='won'&&ret>0&&Math.abs(stake*odds-ret)>0.011)odds=ret/stake;
   let mkt=mapMkt(market),btype='',side='none',pick='';
+  let hcp='';{const h=sel.match(/^(.*\))\s*\(([+-]?\d+(?:[.,]\d+)?)\)$/);if(h){sel=h[1].trim();hcp=h[2].replace('.',',')}}
+  sel=sel.replace(/^\d+\.\s*/,'');
   const st=teamAbbr(sel);
   if(st&&st===home)side='home';else if(st&&st===away)side='away';else if(sel)pick=sel;
+  if(hcp)pick=(hcp[0]==='-'||hcp[0]==='+'?hcp:'+'+hcp);
+  if(/CMM|^Prédictions/i.test(sel)){mkt='parlay';pick=sel;side='none'}
   if(title&&!home&&!away){mkt='parlay';pick=title}
   if(!mkt){mkt='other';btype=market||'Autre'}
   const note=[boosted?'Cote bonifiée'+(orig?' (cote normale '+orig.toFixed(2).replace('.',',')+')':''):'',mkt==='other'||mkt==='parlay'?'':market!==MK[mkt]?market:''].filter(Boolean).join(' · ');
-  return{id:'moj-'+yy+M+D+pad2(hh)+mi+(ss||'00')+'-'+Math.round(stake*100),kind:'bet',ts,sport:'LNH',home,away,mkt,btype,side,pick,evt:'',live,odds:+odds.toFixed(4),stake:+stake.toFixed(2),status,ret:status==='cash'&&ret>=0?+ret.toFixed(2):null,date,book:'Mise-o-jeu+',note,src:'moj'};
+  return{id:'moj-'+yy+M+D+pad2(hh)+mi+(ss||'00')+'-'+Math.round(stake*100),kind:'bet',ts,sport:'LNH',home,away,mkt,btype,side,pick,evt:'',live,odds:+odds.toFixed(4),stake:+stake.toFixed(2),status,ret:status==='cash'&&ret>=0?+ret.toFixed(2):null,date,book:'Mise-o-jeu+',note:[note,guess?'Résultat déduit du retour':''].filter(Boolean).join(' · '),src:'moj',guess};
 }
 let impPlan=[];
 function planImport(list){
@@ -843,7 +850,7 @@ function showPlan(){
   sum.textContent=`${impPlan.length} pari${impPlan.length>1?'s':''} reconnu${impPlan.length>1?'s':''} : ${c('new')} nouveau${c('new')>1?'x':''}, ${c('upd')} à mettre à jour, ${c('same')+c('dup')} déjà là. Coche ou décoche avant d'importer.`;
   ul.innerHTML=impPlan.map((p,i)=>{const b=p.b,pr=profit(b),[lab,cl]=ACT[p.act];
     const res=b.status==='pending'?'En cours':b.status==='void'?'Remboursé':smoney(pr);
-    return `<li><input type="checkbox" data-i="${i}" ${p.act==='new'||p.act==='upd'?'checked':''} aria-label="Importer ce pari"><span><b>${esc(betTitle(b))}</b><small>${esc([fdate(b.date),matchStr(b),mktLbl(b)].filter(Boolean).join(' · '))}</small><span class="bdg ${cl}">${esc(lab)}</span></span><span class="rr"><span class="num">${esc(fodds(b.odds))} · ${esc(money(b.stake))}</span><span class="res num ${b.status==='pending'?'mut':cls(pr)}">${esc(res)}</span></span></li>`}).join('');
+    return `<li><input type="checkbox" data-i="${i}" ${p.act==='new'||p.act==='upd'?'checked':''} aria-label="Importer ce pari"><span><b>${esc(betTitle(b))}</b><small>${esc([fdate(b.date),matchStr(b),mktLbl(b)].filter(Boolean).join(' · '))}</small><span class="bdg ${cl}">${esc(lab)}</span>${b.guess?' <span class="bdg">Résultat déduit</span>':''}</span><span class="rr"><span class="num">${esc(fodds(b.odds))} · ${esc(money(b.stake))}</span><span class="res num ${b.status==='pending'?'mut':cls(pr)}">${esc(res)}</span></span></li>`}).join('');
   updImpBtn();
 }
 function updImpBtn(){const n=$$('#impList input:checked').length;const g=$('#impGo');g.disabled=!n;g.textContent=n?`Importer ${n} pari${n>1?'s':''}`:'Importer'}
