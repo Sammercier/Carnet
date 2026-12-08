@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#192168">
 <title>Carnet de paris LNH</title>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>try{var t=localStorage.getItem("carnet-paris-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="apple-mobile-web-app-title" content="Paris LNH">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -37,9 +38,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 <body>
 
 <style>
-.top{background:var(--blueb);color:#fff;border-bottom:4px solid var(--red);padding:calc(env(safe-area-inset-top) + 16px) 0 16px}.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}.top h1{display:flex;align-items:center;gap:11px;white-space:nowrap}
-.top h1{font-size:17px;font-weight:800;font-stretch:112%}
-.sync{font-size:13px;color:rgb(255 255 255/.72);text-align:right}
+.top{background:var(--blueb);color:#fff;border-bottom:4px solid var(--red);padding:calc(env(safe-area-inset-top) + 30px) 0 18px}.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}.top h1{display:flex;align-items:center;gap:12px;white-space:nowrap}.ttl{display:flex;flex-direction:column;gap:3px}.thm{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgb(255 255 255/.12);color:#fff}.thm svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.top h1{font-size:22px;font-weight:800;font-stretch:100%;color:#fff;letter-spacing:-.01em}
+.sync{font-size:13px;color:rgb(255 255 255/.75);padding-left:25px}
 .lamp{flex:none;width:13px;height:13px;border-radius:50%;background:#4a5185;transition:background .3s,box-shadow .3s}.lamp.on{background:#ff3b4a;box-shadow:0 0 0 3px rgb(255 59 74/.25),0 0 14px 4px rgb(255 59 74/.65);animation:goal 1.1s ease-in-out 3}@keyframes goal{50%{box-shadow:0 0 0 7px rgb(255 59 74/.12),0 0 28px 12px rgb(255 59 74/.85)}}
 .view[hidden]{display:none}
 .hero{padding:16px 0 6px}
@@ -59,7 +60,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .b.pri{background:var(--blueb);border-color:var(--blueb);color:#fff}
 </style>
 
-<header class="top"><div class="wrap"><h1><span class="lamp" id="lamp" title="Lumière de but : allumée quand tu es en profit"></span>Carnet de paris LNH</h1><span class="sync" id="sync">Chargement…</span></div></header>
+<header class="top"><div class="wrap"><div class="ttl"><h1><span class="lamp" id="lamp" title="Lumière de but : allumée quand tu es en profit"></span>Carnet de paris LNH</h1><span class="sync" id="sync">Chargement…</span></div><button class="thm" id="thmBtn" aria-label="Mode nuit"><svg viewBox="0 0 24 24" id="thmIco"></svg></button></div></header>
 <div class="wrap">
 
 
@@ -74,7 +75,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 
 <style>
 .chartcard{margin-top:26px}
-.rd{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;font-size:14px;margin-bottom:6px}
+.rd[hidden]{display:none}.rd{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;font-size:14px;margin-bottom:6px}
 .rd b{font-size:15px}
 .key{display:inline-flex;align-items:center;gap:6px}
 .key i{width:16px;height:3px;background:var(--blue);display:inline-block}
@@ -89,7 +90,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 </style>
   <div class="chartcard">
     <h2>L'argent dans le temps</h2>
-    <div class="rd"><b id="rdDate">—</b><span class="key"><i></i>Bankroll <b class="num" id="rdBank">—</b></span><span class="key"><i class="pl"></i>Profit cumulé <b class="num" id="rdPl">—</b></span></div>
+    <div class="rd" id="rd"><b id="rdDate">—</b><span class="key"><i></i>Bankroll <b class="num" id="rdBank">—</b></span><span class="key"><i class="pl"></i>Profit cumulé <b class="num" id="rdPl">—</b></span></div>
     <div class="fig"><svg id="chart" aria-label="Courbe de la bankroll et du profit cumulé"></svg></div>
   </div>
   <div class="meter" id="dMeter" hidden></div>
@@ -162,6 +163,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <form class="form2" id="fSet">
     <label class="field">Limite de dépôts par mois ($, 0 = aucune)<input name="limit" inputmode="decimal" autocomplete="off"></label>
     <label class="field">Format des cotes<select name="oddsFmt"><option value="dec">Décimale (1,91)</option><option value="us">Américaine (−110)</option></select></label>
+    <label class="field">Apparence<select name="theme"><option value="auto">Automatique (comme l'iPhone)</option><option value="light">Jour</option><option value="dark">Nuit</option></select></label>
+    <label class="chk"><input type="checkbox" name="sound"> Son de klaxon quand un pari est gagné</label>
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
@@ -240,6 +243,10 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .match .at{font-weight:800;font-size:20px;color:var(--mut);padding-top:10px}
 .lbl2{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
 .field[hidden]{display:none}
+.field input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;width:100%;text-align:left;line-height:24px}
+.field input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+.field input[type=date]::-webkit-calendar-picker-indicator{margin:0}
+.g2>*{min-width:0}
 .chk{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;min-height:44px;margin-bottom:8px}
 .chk input{width:22px;height:22px;accent-color:var(--blue)}
 .calc{background:var(--soft);padding:10px 12px;border-radius:8px;font-size:15px;margin:2px 0 14px}
@@ -299,6 +306,19 @@ button{cursor:pointer;border:0;background:none;padding:0}
 </div>
 <datalist id="dlBook"></datalist>
 <div class="toast" id="toast" hidden></div>
+<style>
+.goal{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(circle at 50% 42%,rgb(255 40 60/.6),rgb(25 33 104/.94) 68%);animation:gfade 2.8s ease forwards;overflow:hidden}
+.goal[hidden]{display:none}
+.goal canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.glamp{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb3ba,#ff2a3d 45%,#b0001a);box-shadow:0 0 50px 24px rgb(255 42 61/.75);animation:lampf .3s ease-in-out infinite alternate;margin-bottom:10px}
+.gtx{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-stretch:72%;font-size:clamp(84px,27vw,150px);line-height:.9;color:#fff;text-shadow:0 5px 0 #af1e2d,0 10px 30px rgb(0 0 0/.35);animation:pop .55s cubic-bezier(.2,1.7,.4,1) both}
+.gam{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:36px;color:#fff;font-variant-numeric:tabular-nums;animation:pop .55s .12s cubic-bezier(.2,1.7,.4,1) both}
+.gsub{font-size:15px;color:rgb(255 255 255/.85);animation:pop .55s .2s both}
+@keyframes lampf{from{opacity:.55;transform:scale(.93)}to{opacity:1;transform:scale(1.07)}}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+@keyframes gfade{0%{opacity:0}6%{opacity:1}82%{opacity:1}100%{opacity:0}}
+</style>
+<div class="goal" id="goal" hidden role="status"><canvas id="conf"></canvas><div class="glamp"></div><b class="gtx">BUT!</b><span class="gam" id="goalAmt"></span><span class="gsub" id="goalSub"></span></div>
 
 <script>
 {
@@ -388,7 +408,11 @@ async function del(id){
   if(S.mode==='db'){try{await S.col.doc(id).delete()}catch(e){toast('Erreur de suppression')}}
   else persistLocal();
 }
-function applySettings(){const s=items.get('settings');settings={limit:0,oddsFmt:'dec',...(s||{})};const f=$('#fSet');f.elements.limit.value=settings.limit||'';f.elements.oddsFmt.value=settings.oddsFmt||'dec'}
+function applySettings(){const s=items.get('settings');settings={limit:0,oddsFmt:'dec',theme:'auto',sound:true,...(s||{})};const f=$('#fSet');f.elements.limit.value=settings.limit||'';f.elements.oddsFmt.value=settings.oddsFmt||'dec';f.elements.theme.value=settings.theme||'auto';f.elements.sound.checked=settings.sound!==false;applyTheme(settings.theme)}
+const MOON='<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',SUN='<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>';
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme;try{localStorage.setItem('carnet-paris-theme',t||'auto')}catch(e){}$('#thmIco').innerHTML=isDark()?SUN:MOON;$('#thmBtn').setAttribute('aria-label',isDark()?'Mode jour':'Mode nuit');requestAnimationFrame(()=>drawChart())}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(settings.theme));
 
 /* ---------- calculs ---------- */
 function compute(bs,ts){
@@ -431,6 +455,7 @@ function ticks(lo,hi,n){const raw=(hi-lo)/n,mag=Math.pow(10,Math.floor(Math.log1
 const kfmt=v=>Math.abs(v)>=1000?(v/1000).toFixed(1).replace('.',',')+' k$':Math.round(v)+' $';
 function drawChart(){
   const s=$('#chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  $('#rd').hidden=pts.length<2;
   if(pts.length<2){geo=null;s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="ax" style="font-size:14px">La courbe apparaît après 2 jours d'activité</text>`;return}
   const narrow=W<520,P={l:narrow?6:58,r:10,t:12,b:24};
   const t0=+dt(pts[0].date),span=(+dt(pts[pts.length-1].date)-t0)||1;
@@ -622,7 +647,7 @@ fb.addEventListener('submit',e=>{
   if((curSide==='home'&&!E.home.value)||(curSide==='away'&&!E.away.value)){c.className='calc err';c.textContent='Choisis l\'équipe '+(curSide==='home'?'à domicile':'visiteuse')+' du match.';return}
   const old=editId?items.get(editId):null;
   const b={id:old?old.id:uid('b'),kind:'bet',ts:old?.ts||Date.now(),sport:'LNH',home:E.home.value,away:E.away.value,mkt:E.mkt.value,side:curSide||'none',pick:E.pick.value.trim(),evt:'',btype:'',live:E.live.checked,odds:+o.toFixed(4),stake:+s.toFixed(2),status:curSt,ret:curSt==='cash'?(+num(E.ret.value).toFixed(2)||0):null,date:E.date.value||today(),book:E.book.value.trim(),note:E.note.value.trim()};
-  closeSheet();save(b);toast(old?'Pari modifié':'Pari ajouté');
+  closeSheet();if(b.status==='won'&&(!old||old.status!=='won'))celebrate(b);save(b);toast(old?'Pari modifié':'Pari ajouté');
 });
 function openTx(id,type){
   const t=id?items.get(id):null;editId=t?id:null;const E=ft.elements;
@@ -650,7 +675,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden
 
 $('#fSet').addEventListener('submit',e=>{
   e.preventDefault();const E=e.target.elements;const l=num(E.limit.value);
-  save({id:'settings',kind:'settings',limit:l>0?+l.toFixed(2):0,oddsFmt:E.oddsFmt.value});settings.limit=l>0?l:0;settings.oddsFmt=E.oddsFmt.value;render();toast('Réglages enregistrés');
+  settings={...settings,limit:l>0?+l.toFixed(2):0,oddsFmt:E.oddsFmt.value,theme:E.theme.value,sound:E.sound.checked};save({id:'settings',kind:'settings',...settings});applyTheme(settings.theme);render();toast('Réglages enregistrés');
 });
 
 /* ---------- export / import ---------- */
@@ -684,6 +709,35 @@ $('#btnImport').addEventListener('click',async()=>{
 });
 
 /* ---------- événements ---------- */
+
+/* ---------- célébration de but ---------- */
+let goalT=null,confRaf=0;
+function horn(){
+  if(settings.sound===false)return;
+  try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const ac=new A();const now=ac.currentTime;
+    const out=ac.createGain();out.gain.setValueAtTime(0,now);out.gain.linearRampToValueAtTime(.22,now+.06);out.gain.setValueAtTime(.22,now+1.25);out.gain.exponentialRampToValueAtTime(.001,now+1.7);
+    const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;lp.connect(out);out.connect(ac.destination);
+    for(const f of[155.6,196,233.1]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*.97,now);o.frequency.linearRampToValueAtTime(f,now+.12);o.connect(lp);o.start(now);o.stop(now+1.75)}
+    setTimeout(()=>ac.close&&ac.close(),2200)}catch(e){}
+}
+function confetti(){
+  const c=$('#conf'),W=c.clientWidth,H=c.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);c.width=W*dpr;c.height=H*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
+  const cols=['#ffffff','#e0283d','#2f3fb8','#ffffff','#af1e2d'];
+  const P=Array.from({length:150},()=>({x:W/2+(Math.random()-.5)*60,y:H*.42,vx:(Math.random()-.5)*14,vy:-Math.random()*15-4,r:Math.random()*6+4,a:Math.random()*6.3,va:(Math.random()-.5)*.4,c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0=performance.now();cancelAnimationFrame(confRaf);
+  const step=t=>{const el=t-t0;x.clearRect(0,0,W,H);for(const p of P){p.vy+=.38;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()}if(el<2700)confRaf=requestAnimationFrame(step);else x.clearRect(0,0,W,H)};
+  confRaf=requestAnimationFrame(step);
+}
+function celebrate(b){
+  const g=$('#goal'),p=profit({...b,status:'won'});
+  $('#goalAmt').textContent=smoney(p);$('#goalSub').textContent=[betTitle(b),matchStr(b)].filter(Boolean).join(' · ');
+  g.hidden=false;g.style.animation='none';void g.offsetWidth;g.style.animation='';
+  horn();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)confetti();
+  clearTimeout(goalT);goalT=setTimeout(()=>{g.hidden=true},2800);
+}
+$('#goal').addEventListener('click',()=>{clearTimeout(goalT);$('#goal').hidden=true});
+$('#thmBtn').addEventListener('click',()=>{const nt=isDark()?'light':'dark';settings={...settings,theme:nt};$('#fSet').elements.theme.value=nt;applyTheme(nt);save({id:'settings',kind:'settings',...settings})});
 let tt,undoFn=null;function toast(m,undo){const t=$('#toast');t.textContent=m;undoFn=undo||null;if(undo){const u=document.createElement('button');u.textContent='Annuler';u.id='undo';t.appendChild(u)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true;undoFn=null},undo?5000:2200)}
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
@@ -693,7 +747,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.edit){openBet(t.dataset.edit);return}
   if(t.dataset.tx){openTx(t.dataset.tx);return}
   if(t.id==='undo'){const f=undoFn;undoFn=null;$('#toast').hidden=true;if(f)f();return}
-  if(t.dataset.q){const b=items.get(t.dataset.id);if(b){const prev={...b};save({...b,status:t.dataset.q});toast((t.dataset.q==='won'?'Gagné ':'Perdu ')+smoney(profit({...b,status:t.dataset.q}))+' · ajouté aux paris passés',()=>{save(prev);toast('Remis en cours')})}return}
+  if(t.dataset.q){const b=items.get(t.dataset.id);if(b){const prev={...b};if(t.dataset.q==='won')celebrate(b);save({...b,status:t.dataset.q});toast((t.dataset.q==='won'?'Gagné ':'Perdu ')+smoney(profit({...b,status:t.dataset.q}))+' · ajouté aux paris passés',()=>{save(prev);toast('Remis en cours')})}return}
   if('close' in t.dataset){closeSheet();return}
   if(t.dataset.s){setSt(t.dataset.s);return}
   if(t.dataset.t){setTx(t.dataset.t);return}
