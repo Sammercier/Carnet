@@ -418,10 +418,10 @@ function useLocal(msg){
   applySettings();setSync(msg);render();
 }
 function persistLocal(){try{localStorage.setItem(LKEY,JSON.stringify([...items.values()]))}catch(e){}}
-function majConnexion(){setSync(navigator.onLine?'Local · en ligne':'Local · hors ligne')}
+function majConnexion(){setSync(navigator.onLine?'Données sur l\'iPhone · connecté':'Données sur l\'iPhone · hors ligne')}
 window.addEventListener('online',majConnexion);window.addEventListener('offline',majConnexion);
 function initStore(){
-  useLocal('Local');majConnexion();
+  useLocal('Données sur l\'iPhone');majConnexion();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 async function save(o){
