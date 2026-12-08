@@ -129,6 +129,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 </style>
 <section class="view" id="v-bets" hidden>
   <h2>Paris passés</h2>
+  <button class="b" id="btnImp" style="margin-bottom:6px">Importer depuis Mise-o-jeu</button>
   <div class="tools">
     <input class="search" id="q" type="search" placeholder="Chercher une équipe, un joueur, un bookmaker…" autocomplete="off">
     <div class="chips" id="fStatus">
@@ -185,6 +186,19 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .brh .mut{grid-column:1;font-size:13px}
 .brh .num{grid-row:1/3;grid-column:2;font-weight:800;font-size:18px;align-self:center}
 .h3{font-size:16px;font-weight:700;margin:18px 0 8px}
+#v-stats{background:var(--soft);margin:0 calc(-1 * max(18px,env(safe-area-inset-left)));padding:2px max(18px,env(safe-area-inset-left)) 24px}
+#v-stats .stitle{border-top:0;margin-top:22px}
+.perbar{position:sticky;top:0;z-index:3;background:var(--soft);padding:8px 0 10px;margin-bottom:4px}
+.scat{margin-top:18px;padding:16px 16px 12px;background:var(--bg);border:1px solid var(--line);border-top:5px solid var(--blueb);border-radius:12px;box-shadow:0 2px 10px rgb(10 14 40/.06)}
+.scat>h2{border-top:0;padding-top:0;margin:0 0 12px;font-size:21px}
+.scat .eq{margin-top:0}
+.scat .brk,.scat .kp{border-top:2px solid var(--ink)}
+.scat .edge{margin-top:14px}
+.scat .h3{margin:18px 0 8px;padding-top:14px;border-top:1px dashed var(--line)}
+.scat>h2+.h3,.scat>h2+.note+.h3{border-top:0;padding-top:0}
+.scat .br:last-child,.scat .kp div:nth-last-child(-n+2){border-bottom:0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .scat{box-shadow:none;border-top-color:var(--blue)}}:root[data-theme=dark] .scat{box-shadow:none;border-top-color:var(--blue)}
+
 .bests{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .best{background:var(--blueb);color:#fff;border-bottom:5px solid var(--red);padding:16px;border-radius:6px;display:flex;flex-direction:column;gap:2px}
 .best.low{background:var(--soft);color:var(--ink)}
@@ -199,27 +213,22 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .track i.p{left:50%;background:var(--pos)}.track i.n{right:50%;background:var(--neg)}
 </style>
 <section class="view" id="v-stats" hidden>
-  <h2>Statistiques</h2>
-  <div class="chips" id="fPer">
+  <h2 class="stitle">Statistiques</h2>
+  <div class="perbar"><div class="chips" id="fPer">
     <button data-p="all" aria-pressed="true">Tout</button><button data-p="month" aria-pressed="false">Ce mois-ci</button><button data-p="30" aria-pressed="false">30 jours</button><button data-p="90" aria-pressed="false">3 mois</button><button data-p="year" aria-pressed="false">Cette année</button>
-  </div>
-  <div class="eq" id="sEq"></div>
-  <div class="edge" id="sEdge"></div>
-  <h2>Sortes de paris</h2>
-  <div class="bests" id="sBest"></div>
-  <h3 class="h3">Classement par gains totaux</h3>
-  <div class="brk" id="sType"></div>
-  <h2>Indicateurs</h2>
-  <div class="kp" id="sKpi"></div>
-  <h2>Par équipe pariée</h2><p class="note">Quand tu mises sur cette équipe (ligne d'argent, ligne de buts, etc.).</p><div class="brk" id="sTeam"></div>
-  <h2>Dans les matchs de…</h2><p class="note">Tous tes paris sur les matchs où l'équipe joue, totaux et props inclus.</p><div class="brk" id="sInv"></div>
-  <h2>Situations</h2>
-  <h3 class="h3">Domicile ou visiteur</h3><div class="brk" id="sSide"></div>
-  <h3 class="h3">Favori ou négligé</h3><div class="brk" id="sFav"></div>
-  <h3 class="h3">Avant-match ou en direct</h3><div class="brk" id="sLive"></div>
-  <h2>Par mois</h2><div class="brk" id="sMonth"></div>
-  <h2>Par bookmaker</h2><div class="brk" id="sBook"></div>
-  <h2>Par tranche de cote</h2><div class="brk" id="sOdds"></div>
+  </div></div>
+  <div class="scat"><h2>Résumé</h2><div class="eq" id="sEq"></div><div class="edge" id="sEdge"></div></div>
+  <div class="scat"><h2>Sortes de paris</h2><div class="bests" id="sBest"></div><h3 class="h3">Classement par gains totaux</h3><div class="brk" id="sType"></div></div>
+  <div class="scat"><h2>Indicateurs</h2><div class="kp" id="sKpi"></div></div>
+  <div class="scat"><h2>Par équipe pariée</h2><p class="note">Quand tu mises sur cette équipe (2 issues, 3 issues, écart, etc.).</p><div class="brk" id="sTeam"></div></div>
+  <div class="scat"><h2>Dans les matchs de…</h2><p class="note">Tous tes paris sur les matchs où l'équipe joue, totaux et props inclus.</p><div class="brk" id="sInv"></div></div>
+  <div class="scat"><h2>Situations</h2>
+    <h3 class="h3">Domicile ou visiteur</h3><div class="brk" id="sSide"></div>
+    <h3 class="h3">Favori ou négligé</h3><div class="brk" id="sFav"></div>
+    <h3 class="h3">Avant-match ou en direct</h3><div class="brk" id="sLive"></div></div>
+  <div class="scat"><h2>Par mois</h2><div class="brk" id="sMonth"></div></div>
+  <div class="scat"><h2>Par bookmaker</h2><div class="brk" id="sBook"></div></div>
+  <div class="scat"><h2>Par tranche de cote</h2><div class="brk" id="sOdds"></div></div>
 </section>
 </div>
 
@@ -243,6 +252,12 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .match .at{font-weight:800;font-size:20px;color:var(--mut);padding-top:10px}
 .lbl2{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
 .field[hidden]{display:none}
+.imp li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.imp input{width:22px;height:22px;accent-color:var(--blueb)}
+.imp b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imp small{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imp .bdg{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--mut);margin-top:3px}
+.imp .bdg.new{background:var(--blueb);color:#fff}.imp .bdg.upd{background:var(--red);color:#fff}
 .field input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;width:100%;text-align:left;line-height:24px}
 .field input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 .field input[type=date]::-webkit-calendar-picker-indicator{margin:0}
@@ -301,6 +316,15 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <label class="field">Note<input name="note" autocomplete="off"></label>
     <p class="calc err" id="txErr" hidden></p>
     <div class="acts"><button type="button" class="del" id="txDel">Supprimer</button><button type="button" class="b" data-close>Annuler</button><button class="b pri">Enregistrer</button></div>
+  </form>
+  <form id="fImp" hidden>
+    <h3>Importer depuis Mise-o-jeu</h3>
+    <p class="note">Dans Mise-o-jeu+, ouvre ton historique de paris, sélectionne le texte et copie-le, puis colle-le ici. L'app reconnaît chaque pari sur ton iPhone : rien n'est envoyé ailleurs.</p>
+    <label class="field">Texte copié<textarea id="impTxt" spellcheck="false" style="font-size:16px" placeholder="07/12/2026, 22:59:15&#10;Washington (Capitals) @ 2,10&#10;Accumulera le plus de lancers au but&#10;…"></textarea></label>
+    <div class="btns" style="margin-bottom:12px"><button type="button" class="b" id="impPaste">Coller</button><button type="button" class="b pri" id="impParse">Analyser</button></div>
+    <p class="calc" id="impSum" hidden></p>
+    <ul class="list imp" id="impList"></ul>
+    <div class="acts" style="margin-top:14px"><button type="button" class="b" data-close>Annuler</button><button class="b pri" id="impGo" disabled>Importer</button></div>
   </form>
  </div>
 </div>
@@ -369,7 +393,7 @@ const NEEDSIDE=['ml','pl','pladd'];
 const FAVMK=['ml','reg','dc','pl','pladd'];
 const teamLbl=k=>TEAMS[k]?k+' — '+TEAMS[k]:k;
 const sideTeam=b=>b.side==='home'?b.home:b.side==='away'?b.away:'';
-const mktLbl=b=>MKS[b.mkt]||b.btype||'Autre';
+const mktLbl=b=>(b.mkt==='other'&&b.btype)?b.btype:(MKS[b.mkt]||b.btype||'Autre');
 const matchStr=b=>b.home&&b.away?b.away+' @ '+b.home:(b.home||b.away||b.evt||'');
 const betTitle=b=>{if(b.mkt){const t=[sideTeam(b),b.pick].filter(Boolean).join(' ');return t||mktLbl(b)}return b.pick||b.evt||'Pari'};
 const BOOKS=['Mise-o-jeu+','bet365','FanDuel','DraftKings','BetMGM','Bet99','Sports Interaction','theScore Bet','Pinnacle','Betway'];
@@ -609,7 +633,7 @@ function sideLabels(){const E=fb.elements;const a=$('#segSide [data-side=away]')
   E.pick.placeholder=MKPH[E.mkt.value]||'';}
 fb.elements.away.addEventListener('change',sideLabels);fb.elements.home.addEventListener('change',sideLabels);
 fb.elements.mkt.addEventListener('change',()=>{sideLabels();if(!NEEDSIDE.includes(fb.elements.mkt.value)&&!curSide)setSide('none')});
-function openSheet(f){$('#sheet').hidden=false;$('.panel').scrollTop=0;fb.hidden=f!==fb;ft.hidden=f!==ft;document.body.style.overflow='hidden'}
+function openSheet(f){$('#sheet').hidden=false;$('.panel').scrollTop=0;$$('.panel form').forEach(x=>x.hidden=x!==f);document.body.style.overflow='hidden'}
 function closeSheet(){$('#sheet').hidden=true;document.body.style.overflow='';editId=null}
 function setSt(s){curSt=s;$$('#segSt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));$('#lRet').hidden=s!=='cash';calcBet()}
 function setTx(t){curTx=t;$$('#segTx button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))}
@@ -646,7 +670,7 @@ fb.addEventListener('submit',e=>{
   if(NEEDSIDE.includes(E.mkt.value)&&!['home','away'].includes(curSide)){c.className='calc err';c.textContent='Choisis l\'équipe sur laquelle tu paries.';return}
   if((curSide==='home'&&!E.home.value)||(curSide==='away'&&!E.away.value)){c.className='calc err';c.textContent='Choisis l\'équipe '+(curSide==='home'?'à domicile':'visiteuse')+' du match.';return}
   const old=editId?items.get(editId):null;
-  const b={id:old?old.id:uid('b'),kind:'bet',ts:old?.ts||Date.now(),sport:'LNH',home:E.home.value,away:E.away.value,mkt:E.mkt.value,side:curSide||'none',pick:E.pick.value.trim(),evt:'',btype:'',live:E.live.checked,odds:+o.toFixed(4),stake:+s.toFixed(2),status:curSt,ret:curSt==='cash'?(+num(E.ret.value).toFixed(2)||0):null,date:E.date.value||today(),book:E.book.value.trim(),note:E.note.value.trim()};
+  const b={id:old?old.id:uid('b'),kind:'bet',ts:old?.ts||Date.now(),sport:'LNH',home:E.home.value,away:E.away.value,mkt:E.mkt.value,side:curSide||'none',pick:E.pick.value.trim(),evt:'',btype:E.mkt.value==='other'&&old&&old.btype?old.btype:'',live:E.live.checked,odds:+o.toFixed(4),stake:+s.toFixed(2),status:curSt,ret:curSt==='cash'?(+num(E.ret.value).toFixed(2)||0):null,date:E.date.value||today(),book:E.book.value.trim(),note:E.note.value.trim()};
   closeSheet();if(b.status==='won'&&(!old||old.status!=='won'))celebrate(b);save(b);toast(old?'Pari modifié':'Pari ajouté');
 });
 function openTx(id,type){
@@ -738,6 +762,100 @@ function celebrate(b){
 }
 $('#goal').addEventListener('click',()=>{clearTimeout(goalT);$('#goal').hidden=true});
 $('#thmBtn').addEventListener('click',()=>{const nt=isDark()?'light':'dark';settings={...settings,theme:nt};$('#fSet').elements.theme.value=nt;applyTheme(nt);save({id:'settings',kind:'settings',...settings})});
+
+/* ---------- importation Mise-o-jeu ---------- */
+const NICK={'ducks':'ANA','bruins':'BOS','sabres':'BUF','flames':'CGY','hurricanes':'CAR','blackhawks':'CHI','avalanche':'COL','blue jackets':'CBJ','stars':'DAL','red wings':'DET','oilers':'EDM','panthers':'FLA','kings':'LAK','wild':'MIN','canadiens':'MTL','predators':'NSH','devils':'NJD','islanders':'NYI','rangers':'NYR','senators':'OTT','sénateurs':'OTT','flyers':'PHI','penguins':'PIT','sharks':'SJS','kraken':'SEA','blues':'STL','lightning':'TBL','maple leafs':'TOR','mammoth':'UTA','hockey club':'UTA','canucks':'VAN','golden knights':'VGK','capitals':'WSH','jets':'WPG'};
+const CITY={'anaheim':'ANA','boston':'BOS','buffalo':'BUF','calgary':'CGY','caroline':'CAR','carolina':'CAR','chicago':'CHI','colorado':'COL','columbus':'CBJ','dallas':'DAL','détroit':'DET','detroit':'DET','edmonton':'EDM','floride':'FLA','florida':'FLA','los angeles':'LAK','minnesota':'MIN','montréal':'MTL','montreal':'MTL','nashville':'NSH','new jersey':'NJD','ottawa':'OTT','philadelphie':'PHI','philadelphia':'PHI','pittsburgh':'PIT','san jose':'SJS','seattle':'SEA','st. louis':'STL','st-louis':'STL','saint-louis':'STL','tampa bay':'TBL','toronto':'TOR','utah':'UTA','vancouver':'VAN','vegas':'VGK','las vegas':'VGK','washington':'WSH','winnipeg':'WPG'};
+const TEAMRE=/^(.+?)\s*\(([^)]+)\)$/;
+function teamAbbr(txt){const m=String(txt||'').trim().match(TEAMRE);if(!m)return CITY[String(txt||'').toLowerCase().trim()]||'';return NICK[m[2].toLowerCase().trim()]||CITY[m[1].toLowerCase().trim()]||''}
+function mapMkt(t){const s=String(t||'').toLowerCase();
+  if(/double chance/.test(s))return'dc';
+  if(/3 issues/.test(s))return'reg';
+  if(/2 issues/.test(s))return'ml';
+  if(/écart/.test(s))return/additionnel/.test(s)?'pladd':'pl';
+  if(/lancers/.test(s)){if(/total/.test(s))return/période/.test(s)?'shot1':'shotm';if(/joueur/.test(s))return'shotp';return'shott'}
+  if(/mises en échec/.test(s))return'hits';
+  if(/total de buts/.test(s))return/équipe/.test(s)?'tteam':/additionnel/.test(s)?'totadd':'tot';
+  if(/temps du premier but/.test(s))return'ftime';
+  if(/premier but/.test(s))return'fg';
+  if(/première période|1re période/.test(s))return/total/.test(s)?'per':'p1win';
+  if(/pointage exact/.test(s))return'exact';
+  if(/marge/.test(s))return'marg';
+  if(/points|pointeur/.test(s))return'prop';
+  return'';}
+const money2=v=>num(String(v||'').replace(/[^\d,.\-]/g,''));
+function parseMOJ(txt){
+  const lines=String(txt||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const DRE=/^(\d{1,2})\/(\d{1,2})\/(\d{4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/;
+  const blocks=[];let cur=null;
+  for(const l of lines){const m=l.match(DRE);if(m){if(cur)blocks.push(cur);cur={d:m,L:[]};continue}if(cur)cur.L.push(l)}
+  if(cur)blocks.push(cur);
+  return blocks.map(blockToBet).filter(Boolean);
+}
+function blockToBet(k){
+  const[,dd,mm,yy,hh,mi,ss]=k.d;const D=pad2(dd),M=pad2(mm);
+  const date=yy+'-'+M+'-'+D,ts=new Date(+yy,+mm-1,+dd,+hh,+mi,+(ss||0)).getTime();
+  let sel='',odds=NaN,orig=null,market='',title='',home='',away='',stake=NaN,ret=NaN,status='pending',live=false,boosted=false;
+  const L=k.L;
+  for(let i=0;i<L.length;i++){const l=L[i];let m;
+    if(isNaN(odds)&&(m=l.match(/^(.*?)\s*@\s*(\d+[.,]\d+)\s*$/))){sel=m[1].trim();odds=num(m[2]);if(/bonifi/i.test(sel)){boosted=true;sel=''}continue}
+    if((m=l.match(/^Cote\s+(\d+[.,]\d+)$/i))){orig=num(m[1]);continue}
+    if(/^Mise\s*:/i.test(l)){const r=l.replace(/^Mise\s*:/i,'').trim();if(r)stake=money2(r);else{stake=money2(L[i+1]);i++}continue}
+    if(/^Retour\s*:/i.test(l)){const r=l.replace(/^Retour\s*:/i,'').trim();if(r)ret=money2(r);else{ret=money2(L[i+1]);i++}continue}
+    if(/^gagn[ée]e?$/i.test(l)){status='won';continue}
+    if(/^perdue?$/i.test(l)){status='lost';continue}
+    if(/^(rembours[ée]e?|annul[ée]e?)$/i.test(l)){status='void';continue}
+    if(/^encaiss/i.test(l)){status='cash';continue}
+    if(/^en cours$/i.test(l)){status='pending';continue}
+    if((m=l.match(/^(.+?\([^)]+\))\s+à\s+(.+?\([^)]+\))$/))){away=teamAbbr(m[1]);home=teamAbbr(m[2]);continue}
+    if(/^(NHL|LNH)$/i.test(l))continue;
+    if(/en direct/i.test(l))live=true;
+    if(/^Section\s/i.test(l))continue;
+    if(!title&&/^(NHL|LNH)\s*-\s*/i.test(l)){title=l.replace(/^(NHL|LNH)\s*-\s*/i,'').replace(/\s*-\s*\d{1,2}\s+\S+\.?$/,'').trim();continue}
+    if(!market){market=l;continue}
+  }
+  if(!(odds>1)||!(stake>0))return null;
+  if(status==='won'&&ret>0&&Math.abs(stake*odds-ret)>0.011)odds=ret/stake;
+  let mkt=mapMkt(market),btype='',side='none',pick='';
+  const st=teamAbbr(sel);
+  if(st&&st===home)side='home';else if(st&&st===away)side='away';else if(sel)pick=sel;
+  if(title&&!home&&!away){mkt='parlay';pick=title}
+  if(!mkt){mkt='other';btype=market||'Autre'}
+  const note=[boosted?'Cote bonifiée'+(orig?' (cote normale '+orig.toFixed(2).replace('.',',')+')':''):'',mkt==='other'||mkt==='parlay'?'':market!==MK[mkt]?market:''].filter(Boolean).join(' · ');
+  return{id:'moj-'+yy+M+D+pad2(hh)+mi+(ss||'00')+'-'+Math.round(stake*100),kind:'bet',ts,sport:'LNH',home,away,mkt,btype,side,pick,evt:'',live,odds:+odds.toFixed(4),stake:+stake.toFixed(2),status,ret:status==='cash'&&ret>=0?+ret.toFixed(2):null,date,book:'Mise-o-jeu+',note,src:'moj'};
+}
+let impPlan=[];
+function planImport(list){
+  return list.map(b=>{const ex=items.get(b.id);
+    if(ex){if(ex.status!==b.status)return{b:{...ex,status:b.status,ret:b.ret,odds:b.odds},act:'upd'};return{b,act:'same'}}
+    const dup=bets().find(x=>x.src!=='moj'&&x.date===b.date&&Math.abs((+x.stake)-b.stake)<0.005&&Math.abs((+x.odds)-b.odds)<0.011);
+    if(dup)return{b,act:'dup'};return{b,act:'new'}});
+}
+const ACT={new:['Nouveau','new'],upd:['Résultat mis à jour','upd'],same:['Déjà importé',''],dup:['Semble déjà saisi à la main','']};
+function showPlan(){
+  const ul=$('#impList'),sum=$('#impSum');
+  if(!impPlan.length){sum.hidden=false;sum.className='calc err';sum.textContent='Aucun pari reconnu. Copie la liste à partir de la date du premier pari.';ul.innerHTML='';$('#impGo').disabled=true;return}
+  const c=a=>impPlan.filter(p=>p.act===a).length;
+  sum.hidden=false;sum.className='calc';
+  sum.textContent=`${impPlan.length} pari${impPlan.length>1?'s':''} reconnu${impPlan.length>1?'s':''} : ${c('new')} nouveau${c('new')>1?'x':''}, ${c('upd')} à mettre à jour, ${c('same')+c('dup')} déjà là. Coche ou décoche avant d'importer.`;
+  ul.innerHTML=impPlan.map((p,i)=>{const b=p.b,pr=profit(b),[lab,cl]=ACT[p.act];
+    const res=b.status==='pending'?'En cours':b.status==='void'?'Remboursé':smoney(pr);
+    return `<li><input type="checkbox" data-i="${i}" ${p.act==='new'||p.act==='upd'?'checked':''} aria-label="Importer ce pari"><span><b>${esc(betTitle(b))}</b><small>${esc([fdate(b.date),matchStr(b),mktLbl(b)].filter(Boolean).join(' · '))}</small><span class="bdg ${cl}">${esc(lab)}</span></span><span class="rr"><span class="num">${esc(fodds(b.odds))} · ${esc(money(b.stake))}</span><span class="res num ${b.status==='pending'?'mut':cls(pr)}">${esc(res)}</span></span></li>`}).join('');
+  updImpBtn();
+}
+function updImpBtn(){const n=$$('#impList input:checked').length;const g=$('#impGo');g.disabled=!n;g.textContent=n?`Importer ${n} pari${n>1?'s':''}`:'Importer'}
+$('#btnImp').addEventListener('click',()=>{impPlan=[];$('#impList').innerHTML='';$('#impSum').hidden=true;$('#impGo').disabled=true;$('#impGo').textContent='Importer';openSheet($('#fImp'))});
+$('#impPaste').addEventListener('click',async()=>{try{const t=await navigator.clipboard.readText();if(t){$('#impTxt').value=t;$('#impParse').click()}}catch(e){toast('Appuie longuement dans la case, puis « Coller »')}});
+$('#impParse').addEventListener('click',()=>{impPlan=planImport(parseMOJ($('#impTxt').value));showPlan()});
+$('#impList').addEventListener('change',updImpBtn);
+$('#fImp').addEventListener('submit',e=>{e.preventDefault();
+  const pick=$$('#impList input:checked').map(x=>impPlan[+x.dataset.i]).filter(Boolean);
+  if(!pick.length)return;
+  for(const p of pick)items.set(p.b.id,p.b);
+  persistLocal();closeSheet();render();
+  const n=pick.filter(p=>p.act!=='upd').length,u=pick.length-n;
+  toast([n?n+' pari'+(n>1?'s':'')+' importé'+(n>1?'s':''):'',u?u+' mis à jour':''].filter(Boolean).join(' · '));
+});
 let tt,undoFn=null;function toast(m,undo){const t=$('#toast');t.textContent=m;undoFn=undo||null;if(undo){const u=document.createElement('button');u.textContent='Annuler';u.id='undo';t.appendChild(u)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true;undoFn=null},undo?5000:2200)}
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
