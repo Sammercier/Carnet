@@ -111,6 +111,11 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .qa button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2px solid currentColor}
 .qa svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .qa .qw{color:var(--pos)}.qa .ql{color:var(--neg)}
+.qa.qcf{align-items:center}
+.qa .qok{width:auto;height:44px;border-radius:999px;padding:0 14px;border:0;font-size:14px;font-weight:800;color:#fff;white-space:nowrap}
+.qa .qok.w{background:var(--pos)}.qa .qok.l{background:var(--neg)}
+.qa .qno{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);color:var(--mut)}
+.qa .qno svg{width:18px;height:18px}
 .qa button:active{transform:scale(.92)}
 .toast button{color:inherit;font-weight:800;text-decoration:underline;margin-left:12px;min-height:28px}
 </style>
@@ -169,7 +174,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 2 (8 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 4 (8 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -187,6 +192,16 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .brh .mut{grid-column:1;font-size:13px}
 .brh .num{grid-row:1/3;grid-column:2;font-weight:800;font-size:18px;align-self:center}
 .h3{font-size:16px;font-weight:700;margin:18px 0 8px}
+#v-ana{background:var(--soft);margin:0 calc(-1 * max(18px,env(safe-area-inset-left)));padding:2px max(18px,env(safe-area-inset-left)) 24px}
+#v-ana .stitle{border-top:0;margin-top:22px;margin-bottom:6px}
+.mgin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.ares{border-top:2px solid var(--ink);margin:2px 0 14px}
+.arow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.arow span:first-child{font-size:15px}.arow small{display:block;color:var(--mut);font-size:13px}
+.arow b{font-size:18px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.arow.abig b{font-size:30px;font-stretch:72%}
+.b:disabled{opacity:.45}
+.track.one::after{display:none}.track i.m{left:0;background:var(--red)}
 #v-stats{background:var(--soft);margin:0 calc(-1 * max(18px,env(safe-area-inset-left)));padding:2px max(18px,env(safe-area-inset-left)) 24px}
 #v-stats .stitle{border-top:0;margin-top:22px}
 .perbar{position:sticky;top:0;z-index:3;background:var(--soft);padding:8px 0 10px;margin-bottom:4px}
@@ -213,28 +228,55 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .track i{position:absolute;top:0;bottom:0;border-radius:4px}
 .track i.p{left:50%;background:var(--pos)}.track i.n{right:50%;background:var(--neg)}
 </style>
+<section class="view" id="v-ana" hidden>
+  <h2 class="stitle">Analyser un pari</h2>
+  <p class="note">Des outils pour réfléchir avant de miser, à partir des cotes de Mise-o-jeu et de ton historique. Rien à estimer.</p>
+  <div class="scat">
+    <h2>Marge de Mise-o-jeu</h2>
+    <p class="note">Entre les cotes de toutes les issues d'un même pari : les deux équipes en 2 issues, les trois issues (avec le nul) en 3 issues, ou Plus et Moins d'un total.</p>
+    <label class="field">Type de pari<select id="mgType"></select></label>
+    <div id="mgIn" class="mgin"></div>
+    <div class="btns" style="margin:2px 0 14px"><button class="b" id="mgAdd" type="button">+ Issue</button><button class="b" id="mgDel" type="button">− Issue</button></div>
+    <div id="mgOut"></div>
+    <button class="b pri" id="mgSave" type="button" disabled>Enregistrer cette marge dans les stats</button>
+    <p class="note" id="mgCount" style="margin-top:10px"></p>
+  </div>
+  <div class="scat">
+    <h2>Ton historique sur des paris semblables</h2>
+    <p class="note">Choisis un ou plusieurs critères : l'app ressort tes résultats sur des paris réglés qui y ressemblent.</p>
+    <div class="g2"><label class="field">Équipe<select id="hTeam"></select></label><label class="field">Côté<select id="hSide"><option value="">Peu importe</option><option value="home">Domicile</option><option value="away">Visiteur</option></select></label></div>
+    <div class="g2"><label class="field">Type de pari<select id="hType"></select></label><label class="field">Cote<input id="hOdds" inputmode="decimal" autocomplete="off" placeholder="ex. 2,10"></label></div>
+    <div id="hOut"></div>
+  </div>
+  <div class="scat">
+    <h2>Calculateur de combo</h2>
+    <p class="note">Entre la cote de chaque sélection. L'app montre la cote totale et combien de marge s'accumule.</p>
+    <div id="cbIn" class="mgin"></div>
+    <div class="btns" style="margin:2px 0 14px"><button class="b" id="cbAdd" type="button">+ Sélection</button><button class="b" id="cbDel" type="button">− Sélection</button></div>
+    <div class="g2"><label class="field">Mise ($)<input id="cbStake" inputmode="decimal" autocomplete="off" placeholder="facultatif"></label><label class="field">Marge par sélection (%)<input id="cbMarg" inputmode="decimal" autocomplete="off"></label></div>
+    <div id="cbOut"></div>
+  </div>
+</section>
+
 <section class="view" id="v-stats" hidden>
   <h2 class="stitle">Statistiques</h2>
   <div class="perbar"><div class="chips" id="fPer">
     <button data-p="all" aria-pressed="true">Tout</button><button data-p="month" aria-pressed="false">Ce mois-ci</button><button data-p="30" aria-pressed="false">30 jours</button><button data-p="90" aria-pressed="false">3 mois</button><button data-p="year" aria-pressed="false">Cette année</button>
   </div></div>
   <div class="scat"><h2>Résumé</h2><div class="eq" id="sEq"></div><div class="edge" id="sEdge"></div></div>
-  <div class="scat"><h2>Sortes de paris</h2><div class="bests" id="sBest"></div><h3 class="h3">Classement par gains totaux</h3><div class="brk" id="sType"></div></div>
   <div class="scat"><h2>Indicateurs</h2><div class="kp" id="sKpi"></div></div>
+  <div class="scat"><h2>Sortes de paris</h2><div class="bests" id="sBest"></div><h3 class="h3">Classement par gains totaux</h3><div class="brk" id="sType"></div></div>
   <div class="scat"><h2>Par équipe pariée</h2><p class="note">Quand tu mises sur cette équipe (2 issues, 3 issues, écart, etc.).</p><div class="brk" id="sTeam"></div></div>
-  <div class="scat"><h2>Dans les matchs de…</h2><p class="note">Tous tes paris sur les matchs où l'équipe joue, totaux et props inclus.</p><div class="brk" id="sInv"></div></div>
   <div class="scat"><h2>Situations</h2>
     <h3 class="h3">Domicile ou visiteur</h3><div class="brk" id="sSide"></div>
-    <h3 class="h3">Favori ou négligé</h3><div class="brk" id="sFav"></div>
-    <h3 class="h3">Avant-match ou en direct</h3><div class="brk" id="sLive"></div></div>
-  <div class="scat"><h2>Par mois</h2><div class="brk" id="sMonth"></div></div>
-  <div class="scat"><h2>Par bookmaker</h2><div class="brk" id="sBook"></div></div>
+</div>
   <div class="scat"><h2>Par tranche de cote</h2><div class="brk" id="sOdds"></div></div>
+  <div class="scat"><h2>Marge de Mise-o-jeu par type de pari</h2><p class="note">Moyenne des marges que tu as mesurées et enregistrées dans l'onglet Analyser. Plus la marge est haute, plus Mise-o-jeu garde d'argent sur ce type de pari.</p><div class="brk" id="sMarg"></div></div>
 </section>
 </div>
 
 <style>
-.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 .nav button{min-height:58px;font-size:13px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .nav button[aria-current=page]{color:var(--blue)}
 .nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
@@ -276,6 +318,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 <nav class="nav" aria-label="Sections">
   <button data-view="accueil" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Accueil</button>
   <button data-view="paris"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Paris</button>
+  <button data-view="analyser"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 11.5l2 2 3.5-4"/></svg>Analyser</button>
   <button data-view="banque"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3zM3 11h18"/><circle cx="16" cy="15" r="1.5"/></svg>Banque</button>
   <button data-view="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
 </nav>
@@ -485,7 +528,7 @@ function drawChart(){
   const s=$('#chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
   $('#rd').hidden=pts.length<2;
   if(pts.length<2){geo=null;s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="ax" style="font-size:14px">La courbe apparaît après 2 jours d'activité</text>`;return}
-  const narrow=W<520,P={l:narrow?6:58,r:10,t:12,b:24};
+  const narrow=W<520,P={l:narrow?46:58,r:10,t:12,b:24};
   const t0=+dt(pts[0].date),span=(+dt(pts[pts.length-1].date)-t0)||1;
   const vals=pts.flatMap(p=>[p.bank,p.pl]).concat(0);let lo=Math.min(...vals),hi=Math.max(...vals);if(hi-lo<1){hi+=1;lo-=1}const m=(hi-lo)*.08;hi+=m;lo-=m;
   const X=d=>P.l+(+dt(d)-t0)/span*(W-P.l-P.r),Y=v=>P.t+(hi-v)/(hi-lo)*(H-P.t-P.b);
@@ -493,11 +536,12 @@ function drawChart(){
   const tk=ticks(lo,hi,narrow?3:5);
   const plCol=pts[pts.length-1].pl>=0?'var(--pos)':'var(--neg)';
   s.innerHTML=
-    tk.map(v=>`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>`+(narrow?'':`<text x="${P.l-8}" y="${Y(v)+4}" text-anchor="end" class="ax">${esc(kfmt(v))}</text>`)).join('')+
+    tk.map(v=>`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>`+`<text x="${P.l-6}" y="${Y(v)+4}" text-anchor="end" class="ax">${esc(kfmt(v))}</text>`).join('')+
+    `<line x1="${P.l}" x2="${P.l}" y1="${P.t}" y2="${H-P.b}" stroke="var(--mut)" stroke-width="1.2"/>`+
     `<line x1="${P.l}" x2="${W-P.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)" stroke-width="1.2"/>`+
-    `<path d="${path('pl')}" fill="none" stroke="${plCol}" stroke-width="2" stroke-dasharray="5 3"/>`+
+    `<path d="${path('pl')}" fill="none" stroke="${plCol}" stroke-width="2.2" stroke-linejoin="round"/>`+
     `<path d="${path('bank')}" fill="none" stroke="var(--blue)" stroke-width="2.6" stroke-linejoin="round"/>`+
-    `<text x="${P.l}" y="${H-4}" class="ax">${esc(fdate(pts[0].date))}</text><text x="${W-P.r}" y="${H-4}" text-anchor="end" class="ax">${esc(fdate(pts[pts.length-1].date))}</text>`+
+    `<text x="${P.l+2}" y="${H-4}" class="ax">${esc(fdate(pts[0].date))}</text><text x="${W-P.r}" y="${H-4}" text-anchor="end" class="ax">${esc(fdate(pts[pts.length-1].date))}</text>`+
     `<g id="mk"></g>`;
   geo={X,Y,H,P};
   mark(pts.length-1);
@@ -515,14 +559,15 @@ function onPoint(e){
 }
 
 /* ---------- rendu ---------- */
+let qArm=null,qArmT=0;
 function betRow(b,quick){
   const p=profit(b);
   const res=b.status==='pending'?'<span class="tag">En cours</span>':b.status==='void'?'<span class="res mut">Remboursé</span>':`<span class="res num ${cls(p)}">${smoney(p)}</span>`;
   const meta=[matchStr(b),mktLbl(b),b.live?'En direct':'',b.book].filter(Boolean).join(' · ');
   const qk=quick&&b.status==='pending';
-  const rr=qk?`<span class="num">${esc(fodds(b.odds))} · ${esc(money(b.stake))}</span><span class="res num mut">→ ${esc(smoney(b.stake*(b.odds-1)))}</span>`:`<span class="num">${esc(fodds(b.odds))} · ${esc(money(b.stake))}</span>${res}`;
+  const rr=qk?`<span class="num">${esc(fodds(b.odds))} · ${esc(money(b.stake))}</span><span class="res num mut">${esc(smoney(b.stake*(b.odds-1)))}</span>`:`<span class="num">${esc(fodds(b.odds))} · ${esc(money(b.stake))}</span>${res}`;
   return `<li class="bet${qk?' pend':''}"><button class="rowbtn" data-edit="${esc(b.id)}"><span class="bd">${esc(fdate(b.date))}</span><span class="bm"><b>${esc(betTitle(b))}</b><small>${esc(meta)}</small></span><span class="rr">${rr}</span></button>`+
-  (qk?`<div class="qa"><button class="qw" data-q="won" data-id="${esc(b.id)}" aria-label="Gagné"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="ql" data-q="lost" data-id="${esc(b.id)}" aria-label="Perdu"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>`:'')+`</li>`;
+  (qk&&qArm&&qArm.id===b.id?`<div class="qa qcf"><button class="qok ${qArm.q==='won'?'w':'l'}" data-qc="${qArm.q}" data-id="${esc(b.id)}">${qArm.q==='won'?'Confirmer gagné':'Confirmer perdu'}</button><button class="qno" data-qx="1" aria-label="Annuler"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>`:qk?`<div class="qa"><button class="qw" data-q="won" data-id="${esc(b.id)}" aria-label="Gagné"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="ql" data-q="lost" data-id="${esc(b.id)}" aria-label="Perdu"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>`:'')+`</li>`;
 }
 function renderDash(){
   const bs=bets(),ts=txs(),r=compute(bs,ts);
@@ -594,14 +639,10 @@ function renderStats(){
     ['Dépôts − retraits',smoney(r.dep-r.wd),'sur la période']
   ];
   $('#sKpi').innerHTML=k.map(([a,b,c])=>`<div><span>${a}</span><b class="num">${esc(b)}</b>${c?`<small>${esc(c)}</small>`:''}</div>`).join('');
-  $('#sMonth').innerHTML=brk(groups(bs,b=>(b.date||'').slice(0,7)).sort((a,b)=>b.k.localeCompare(a.k)),k=>{const[y,m]=k.split('-');return new Date(+y,+m-1,1).toLocaleDateString('fr-CA',{month:'long',year:'numeric'})});
   const net=(a,b)=>b.net-a.net;
   $('#sTeam').innerHTML=brk(groups(bs,b=>sideTeam(b)||null).sort(net),teamLbl);
-  $('#sInv').innerHTML=brk(groups(bs,b=>[b.home||null,b.away&&b.away!==b.home?b.away:null]).sort(net),teamLbl);
   $('#sSide').innerHTML=brk(groups(bs,b=>b.side==='home'?'Sur l\'équipe à domicile':b.side==='away'?'Sur l\'équipe visiteuse':null).sort(net));
-  $('#sFav').innerHTML=brk(groups(bs,b=>FAVMK.includes(b.mkt)&&b.side&&b.side!=='none'?(+b.odds<2?'Favori (cote sous 2,00)':'Négligé (cote 2,00 et plus)'):null).sort(net));
-  $('#sLive').innerHTML=brk(groups(bs,b=>b.live?'En direct':'Avant-match').sort(net));
-  $('#sBook').innerHTML=brk(groups(bs,b=>b.book).sort(net));
+  renderMargStats();
   const types=groups(bs,b=>mktLbl(b)).sort(net);
   $('#sType').innerHTML=brk(types,null,true);
   const sb=$('#sBest');
@@ -616,10 +657,10 @@ function renderLists(){
   const bk=[...new Set([...bs.map(b=>b.book),...ts.map(t=>t.book)].filter(Boolean).concat(BOOKS))];
   $('#dlBook').innerHTML=bk.map(v=>`<option value="${esc(v)}">`).join('');
 }
-function render(){renderDash();renderBets();renderBank();renderStats();renderLists()}
+function render(){renderDash();renderBets();renderBank();renderStats();renderLists();renderAna()}
 
 /* ---------- navigation ---------- */
-const VIEWS={accueil:'v-dash',paris:'v-bets',banque:'v-bank',stats:'v-stats'};
+const VIEWS={accueil:'v-dash',paris:'v-bets',analyser:'v-ana',banque:'v-bank',stats:'v-stats'};
 function show(){
   const h=location.hash.slice(1),v=VIEWS[h]?h:'accueil';
   for(const[k,id]of Object.entries(VIEWS))document.getElementById(id).hidden=k!==v;
@@ -729,7 +770,7 @@ $('#fileIn').addEventListener('change',e=>{const f=e.target.files[0];if(!f)retur
 $('#btnImport').addEventListener('click',async()=>{
   let a;try{a=JSON.parse($('#ioBox').value)}catch(e){toast('Sauvegarde illisible');return}
   if(!Array.isArray(a)){toast('Sauvegarde illisible');return}
-  const ok=a.filter(x=>x&&typeof x.id==='string'&&['bet','tx','settings'].includes(x.kind));
+  const ok=a.filter(x=>x&&typeof x.id==='string'&&['bet','tx','settings','margin'].includes(x.kind));
   if(!ok.length){toast('Rien à restaurer');return}
   toast('Restauration de '+ok.length+' éléments…');
   for(const x of ok){items.set(x.id,x);if(S.mode==='db'){try{await S.col.doc(x.id).set(x)}catch(e){}}}
@@ -867,6 +908,78 @@ $('#fImp').addEventListener('submit',e=>{e.preventDefault();
   const n=pick.filter(p=>p.act!=='upd').length,u=pick.length-n;
   toast([n?n+' pari'+(n>1?'s':'')+' importé'+(n>1?'s':''):'',u?u+' mis à jour':''].filter(Boolean).join(' · '));
 });
+
+/* ---------- onglet Analyser ---------- */
+const margins=()=>[...items.values()].filter(x=>x.kind==='margin');
+const pct1=v=>isFinite(v)?(v*100).toFixed(1).replace('.',',')+' %':'—';
+const odd2=v=>isFinite(v)&&v>0?v.toFixed(2).replace('.',','):'—';
+const MGTYPES=MKDEF.filter(([k])=>k!=='parlay');
+let mgN=2,cbN=2;
+function inputsHTML(pref,n,lab,keep){const old=$$('#'+pref+'In input').map(i=>i.value);let h='';for(let i=0;i<n;i++)h+=`<label class="field">${lab} ${i+1}<input id="${pref}${i}" inputmode="decimal" autocomplete="off" placeholder="ex. ${['1,91','1,91','4,20','2,50','1,80','3,10','2,20','1,65'][i]}"></label>`;$('#'+pref+'In').innerHTML=h;old.slice(0,n).forEach((v,i)=>{$('#'+pref+i).value=v})}
+function readOdds(pref,n){const a=[];for(let i=0;i<n;i++){const v=parseOdds($('#'+pref+i).value);if(v>1)a.push(v)}return a}
+function calcMarg(){
+  const o=readOdds('mg',mgN),out=$('#mgOut'),btn=$('#mgSave');
+  if(o.length<2){out.innerHTML='<p class="empty">Entre au moins deux cotes.</p>';btn.disabled=true;return null}
+  const S=o.reduce((a,x)=>a+1/x,0),m=1-1/S;
+  out.innerHTML=`<div class="ares"><div class="arow abig"><span>Marge de Mise-o-jeu<small>Sur 100 $ misés sur toutes les issues, il garde ${esc(money(100*m))}</small></span><b class="${m>0?'neg':'pos'}">${esc(pct1(m))}</b></div>`+
+    o.map((x,i)=>`<div class="arow"><span>Issue ${i+1} · cote ${esc(odd2(x))}<small>Chance selon la cote : ${esc(pct1(1/x))} · sans la marge : ${esc(pct1(1/x/S))}</small></span><b>juste ${esc(odd2(x*S))}</b></div>`).join('')+`</div>`;
+  btn.disabled=false;return{o,m};
+}
+function mgCountTxt(){const t=$('#mgType').value,l=margins().filter(x=>x.type===t);$('#mgCount').textContent=l.length?`${l.length} marge${l.length>1?'s':''} enregistrée${l.length>1?'s':''} pour ce type · moyenne ${pct1(l.reduce((a,x)=>a+x.margin,0)/l.length)}`:'Aucune marge enregistrée pour ce type pour l\'instant.'}
+function histRows(){
+  const T=$('#hTeam').value,Sd=$('#hSide').value,Ty=$('#hType').value,O=parseOdds($('#hOdds').value);
+  const done=bets().filter(b=>b.status!=='pending'&&b.status!=='void');
+  const stat=(k,l)=>{const o={k,n:0,st:0,net:0,w:0};for(const b of l){const p=profit(b);o.n++;o.st+=+b.stake||0;o.net+=p;if(p>0)o.w++}return o};
+  const fT=b=>sideTeam(b)===T,fM=b=>b.home===T||b.away===T,fS=b=>b.side===Sd,fY=b=>mktLbl(b)===Ty,fO=b=>oddsB(+b.odds)===oddsB(O);
+  const crit=[];if(T)crit.push(['En misant sur '+T,fT]);if(T)crit.push(['Dans les matchs de '+T,fM]);if(Sd)crit.push([Sd==='home'?'Sur l\'équipe à domicile':'Sur l\'équipe visiteuse',fS]);if(Ty)crit.push(['Type : '+Ty,fY]);if(O>1)crit.push(['Cotes de '+oddsB(O),fO]);
+  const out=$('#hOut');
+  if(!crit.length){out.innerHTML='<p class="empty">Choisis au moins un critère.</p>';return}
+  const comb=b=>(!T||fT(b))&&(!Sd||fS(b))&&(!Ty||fY(b))&&(!(O>1)||fO(b));
+  const rows=[stat('Tous tes critères ensemble',done.filter(comb)),...crit.map(([k,f])=>stat(k,done.filter(f))),stat('Tous tes paris (pour comparer)',done)];
+  const shown=rows.filter(r=>r.n),miss=rows.filter(r=>!r.n).map(r=>r.k);
+  out.innerHTML=(shown.length?`<div class="brk">${brk(shown)}</div>`:'')+(miss.length?`<p class="note" style="margin-top:10px">Aucun pari réglé pour : ${esc(miss.join(' · '))}.</p>`:'');
+}
+function calcCombo(){
+  const o=readOdds('cb',cbN),out=$('#cbOut');
+  if(o.length<2){out.innerHTML='<p class="empty">Entre au moins deux cotes.</p>';return}
+  const tot=o.reduce((a,x)=>a*x,1),st=num($('#cbStake').value),mm=num($('#cbMarg').value);
+  const m=(isFinite(mm)&&mm>=0&&mm<50?mm:defMarg()*100)/100,keep=Math.pow(1-m,o.length),cm=1-keep;
+  out.innerHTML=`<div class="ares"><div class="arow abig"><span>Cote totale<small>${o.length} sélections</small></span><b>${esc(odd2(tot))}</b></div>`+
+    `<div class="arow"><span>Chance que tout passe, selon les cotes</span><b>${esc(pct1(1/tot))}</b></div>`+
+    `<div class="arow"><span>Sans la marge<small>en retirant ${esc(pct1(m))} par sélection</small></span><b>${esc(pct1(keep/tot))}</b></div>`+
+    `<div class="arow"><span>Marge totale du combo<small>contre ${esc(pct1(m))} pour un pari simple</small></span><b class="neg">${esc(pct1(cm))}</b></div>`+
+    (st>0?`<div class="arow"><span>Gain si tout passe<small>retour total ${esc(money(st*tot))}</small></span><b class="pos">${esc(smoney(st*(tot-1)))}</b></div><div class="arow"><span>Retour moyen à long terme<small>ce que Mise-o-jeu te redonne en moyenne sur cette mise</small></span><b>${esc(money(st*keep))}</b></div>`:'')+`</div>`;
+}
+function defMarg(){const l=margins();return l.length?l.reduce((a,x)=>a+x.margin,0)/l.length:0.05}
+function renderAna(){
+  const ht=$('#hType'),cur=ht.value;
+  const types=[...new Set(bets().map(mktLbl))].sort((a,b)=>a.localeCompare(b,'fr'));
+  ht.innerHTML='<option value="">Peu importe</option>'+types.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');if(types.includes(cur))ht.value=cur;
+  $('#cbMarg').placeholder=(defMarg()*100).toFixed(1).replace('.',',')+' (moyenne)';
+  mgCountTxt();histRows();calcCombo();
+}
+function renderMargStats(){
+  const el=$('#sMarg');if(!el)return;
+  const l=margins().filter(x=>inPer(x.date));
+  if(!l.length){el.innerHTML='<p class="empty">Aucune marge mesurée pour l\'instant. Va dans Analyser → Marge de Mise-o-jeu, entre les cotes d\'un pari et touche « Enregistrer ».</p>';return}
+  const g=new Map();for(const x of l){const k=MKS[x.type]||x.type;const o=g.get(k)||{k,n:0,s:0};o.n++;o.s+=x.margin;g.set(k,o)}
+  const rows=[...g.values()].map(o=>({...o,a:o.s/o.n})).sort((a,b)=>b.a-a.a),mx=Math.max(...rows.map(r=>r.a),0.0001),all=l.reduce((a,x)=>a+x.margin,0)/l.length;
+  el.innerHTML=`<div class="br"><div class="brh"><b>Moyenne générale</b><span class="mut">${l.length} mesure${l.length>1?'s':''}</span><span class="num neg">${esc(pct1(all))}</span></div></div>`+
+    rows.map(r=>`<div class="br"><div class="brh"><b>${esc(r.k)}</b><span class="mut">${r.n} mesure${r.n>1?'s':''}</span><span class="num">${esc(pct1(r.a))}</span></div><div class="track one"><i class="m" style="width:${(r.a/mx*100).toFixed(1)}%"></i></div></div>`).join('');
+}
+$('#mgType').innerHTML=MGTYPES.map(([k,,sh])=>`<option value="${k}">${esc(sh)}</option>`).join('');
+inputsHTML('mg',mgN,'Cote issue');inputsHTML('cb',cbN,'Cote sélection');
+$('#mgType').addEventListener('change',()=>{if($('#mgType').value==='reg'&&mgN<3){mgN=3;inputsHTML('mg',mgN,'Cote issue')}mgCountTxt();calcMarg()});
+$('#mgAdd').addEventListener('click',()=>{if(mgN<8){mgN++;inputsHTML('mg',mgN,'Cote issue');calcMarg()}});
+$('#mgDel').addEventListener('click',()=>{if(mgN>2){mgN--;inputsHTML('mg',mgN,'Cote issue');calcMarg()}});
+$('#mgIn').addEventListener('input',calcMarg);
+$('#mgSave').addEventListener('click',()=>{const r=calcMarg();if(!r)return;save({id:uid('m'),kind:'margin',type:$('#mgType').value,margin:+r.m.toFixed(5),odds:r.o.map(x=>+x.toFixed(3)),date:today(),ts:Date.now()});toast('Marge enregistrée : '+pct1(r.m));$$('#mgIn input').forEach(i=>i.value='');calcMarg();mgCountTxt()});
+['hTeam','hSide','hType'].forEach(id=>$('#'+id).addEventListener('change',histRows));$('#hOdds').addEventListener('input',histRows);
+$('#hTeam').innerHTML='<option value="">Peu importe</option>'+Object.keys(TEAMS).sort().map(k=>`<option value="${k}">${k} · ${esc(TEAMS[k])}</option>`).join('');
+$('#cbAdd').addEventListener('click',()=>{if(cbN<8){cbN++;inputsHTML('cb',cbN,'Cote sélection');calcCombo()}});
+$('#cbDel').addEventListener('click',()=>{if(cbN>2){cbN--;inputsHTML('cb',cbN,'Cote sélection');calcCombo()}});
+$('#cbIn').addEventListener('input',calcCombo);$('#cbStake').addEventListener('input',calcCombo);$('#cbMarg').addEventListener('input',calcCombo);
+calcMarg();
 let tt,undoFn=null;function toast(m,undo){const t=$('#toast');t.textContent=m;undoFn=undo||null;if(undo){const u=document.createElement('button');u.textContent='Annuler';u.id='undo';t.appendChild(u)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true;undoFn=null},undo?5000:2200)}
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
@@ -876,7 +989,9 @@ document.addEventListener('click',e=>{
   if(t.dataset.edit){openBet(t.dataset.edit);return}
   if(t.dataset.tx){openTx(t.dataset.tx);return}
   if(t.id==='undo'){const f=undoFn;undoFn=null;$('#toast').hidden=true;if(f)f();return}
-  if(t.dataset.q){const b=items.get(t.dataset.id);if(b){const prev={...b};if(t.dataset.q==='won')celebrate(b);save({...b,status:t.dataset.q});toast((t.dataset.q==='won'?'Gagné ':'Perdu ')+smoney(profit({...b,status:t.dataset.q}))+' · ajouté aux paris passés',()=>{save(prev);toast('Remis en cours')})}return}
+  if(t.dataset.q){qArm={id:t.dataset.id,q:t.dataset.q};clearTimeout(qArmT);qArmT=setTimeout(()=>{qArm=null;renderDash();renderBets()},6000);renderDash();renderBets();return}
+  if(t.dataset.qx){qArm=null;clearTimeout(qArmT);renderDash();renderBets();return}
+  if(t.dataset.qc){const q=t.dataset.qc,b=items.get(t.dataset.id);qArm=null;clearTimeout(qArmT);if(b){const prev={...b};if(q==='won')celebrate(b);save({...b,status:q});toast((q==='won'?'Gagné ':'Perdu ')+smoney(profit({...b,status:q}))+' · ajouté aux paris passés',()=>{save(prev);toast('Remis en cours')})}return}
   if('close' in t.dataset){closeSheet();return}
   if(t.dataset.s){setSt(t.dataset.s);return}
   if(t.dataset.t){setTx(t.dataset.t);return}
