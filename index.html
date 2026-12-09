@@ -221,7 +221,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 22 (8 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 24 (8 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -280,8 +280,17 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .simm[hidden]{display:none}
 .simm input{flex:1;accent-color:var(--red)}
 .simm b{min-width:46px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.simnl{margin:12px 0 6px;font-size:14px;color:var(--mut)}
+.simn button{min-width:58px}
 .simcv{display:block;width:100%;height:230px;margin-top:14px}
 .simcv[hidden]{display:none}
+.simbust{margin:12px 0 4px;font-size:16px;font-weight:800;color:var(--neg)}
+.simhint{margin:4px 0 0;font-size:12px;color:var(--mut)}
+[data-ex]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;border-radius:8px;transition:background .15s}
+[data-ex].held{background:var(--soft)}
+.simk [data-ex]{border-radius:0}
+.pop{position:fixed;z-index:40;max-width:min(320px,calc(100vw - 20px));background:var(--blueb);color:#fff;padding:12px 14px;border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0/.35);font-size:14px;line-height:1.45}
+.pop[hidden]{display:none}.pop b{display:block;font-size:15px;font-weight:800;margin-bottom:4px}.pop p{margin:0}
 .simal{display:block;width:100%;height:96px;margin-top:14px}.simal[hidden],.simleg[hidden]{display:none}
 .simleg{display:flex;flex-wrap:wrap;gap:2px 4px;margin:6px 0 0 -9px;font-size:12px;color:var(--mut)}
 .simleg button{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;border:1.5px solid transparent;font-size:12px;color:var(--mut)}
@@ -347,10 +356,10 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <div class="scat"><p class="note">Plein de « toi » font chacun la même série de paris. Seule la chance change.</p>
     <div class="chips" id="simSc"><button data-sc="none" aria-pressed="true">Sans avantage</button><button data-sc="now" aria-pressed="false">Ton rythme</button><button data-sc="edge" aria-pressed="false">Avantage +3 %</button></div>
     <label class="simm" id="simMRow"><span>Marge de Mise-o-jeu</span><input type="range" id="simM" min="0" max="15" step="0.5" value="7"><b id="simMv">7 %</b></label>
-    <div class="chips" id="simN" style="margin-top:8px"><button data-sn="100" aria-pressed="false">100 paris</button><button data-sn="250" aria-pressed="true">250 paris</button><button data-sn="500" aria-pressed="false">500 paris</button></div>
+    <p class="simnl">Nombre de paris</p><div class="chips simn" id="simN"><button data-sn="100" aria-pressed="false">100</button><button data-sn="250" aria-pressed="true">250</button><button data-sn="500" aria-pressed="false">500</button><button data-sn="1000" aria-pressed="false">1 000</button></div>
     <canvas id="simCv" class="simcv" aria-label="Courbes de bankroll simulées"></canvas>
-    <div class="simleg" id="simLeg"><button data-hl="q50" aria-pressed="false"><i class="sw s1"></i>La moitié du milieu</button><button data-hl="q80" aria-pressed="false"><i class="sw s2"></i>8 « toi » sur 10</button><button data-hl="med" aria-pressed="false"><i class="sw s3"></i>Le « toi » du milieu</button></div>
-    <canvas id="simAl" class="simal" aria-label="Part des « toi » non ruinés"></canvas>
+    <div class="simleg" id="simLeg"><button data-hl="q50" data-ex="q50" aria-pressed="false"><i class="sw s1"></i>La moitié du milieu</button><button data-hl="q80" data-ex="q80" aria-pressed="false"><i class="sw s2"></i>8 « toi » sur 10</button><button data-hl="med" data-ex="med" aria-pressed="false"><i class="sw s3"></i>Le « toi » du milieu</button></div>
+        <canvas id="simAl" class="simal" aria-label="Part des « toi » non ruinés"></canvas>
     <div id="simOut"></div>
     <div class="btns" style="margin-top:12px"><button class="b pri" id="simGo">Relancer</button></div>
   </div>
@@ -1017,6 +1026,37 @@ function gamesClick(e){const t=e.target.closest('button');if(!t)return;
   if(t.id==='simGo'){runSim();return}
 }
 $('#v-sim').addEventListener('click',gamesClick);$('#v-bingo').addEventListener('click',gamesClick);
+/* explications au doigt appuyé (simulateur) */
+let simStats=null;
+const EXPL={
+  q50:()=>['La moitié du milieu','À chaque moment, la bande foncée contient la moitié des « toi » : un quart ont moins d\'argent (sous la bande) et un quart en ont plus (au-dessus). C\'est la zone où tu as le plus de chances de te trouver. Si elle touche 0 $, au moins un quart des « toi » sont déjà ruinés à ce moment-là.'],
+  q80:()=>['8 « toi » sur 10','La bande pâle contient 8 « toi » sur 10. Seulement 1 sur 10 fait pire (sous la bande) et 1 sur 10 fait mieux (au-dessus). Elle montre l\'éventail réaliste de ce qui peut t\'arriver, sans les cas extrêmes.'],
+  med:()=>['Le « toi » du milieu','À chaque pari, la ligne passe par le « toi » du milieu : la moitié ont plus d\'argent que lui, l\'autre moitié moins. Ce n\'est pas un seul « toi » suivi du début à la fin, c\'est le milieu recalculé à chaque moment. Si elle tombe à 0 $, au moins la moitié des « toi » sont ruinés.'],
+  mid:s=>['Bankroll du milieu (non ruinés)',s.surv?`On met de côté ceux qui ont tout perdu. Parmi les autres, la moitié finissent avec plus de ${money(s.mid)} et l'autre moitié avec moins. C'est ton résultat typique si tu évites la ruine.`:'Tous les « toi » ont tout perdu dans cette simulation, donc il n\'y a personne à mesurer.'],
+  start:s=>['Départ',`Ta bankroll actuelle : dépôts moins retraits, plus les bonus et le résultat de tes paris. Les 1 000 « toi » partent tous de ${money(s.start)}.`],
+  ruin:s=>['Ruine typique après',s.ruinN?`Parmi les « toi » qui ont tout perdu (${s.bustPct} sur 100), la moitié l'ont fait en moins de ${s.ruinN} paris. Plus ce chiffre est petit, plus la ruine arrive vite quand ça tourne mal.`:'Aucun « toi » n\'a tout perdu dans cette simulation.'],
+  hi:s=>['1 fois sur 10, mieux que',`Seulement 1 « toi » sur 10 finit avec plus de ${money(s.hi)} après ${s.N.toLocaleString('fr-CA')} paris. C'est un très bon scénario, mais rare : ne compte pas dessus.`],
+  dd:s=>['Pire baisse typique',`Pour chaque « toi », on mesure la plus grosse chute entre un sommet et le creux qui suit, en % du sommet. Ici, celle du milieu est de −${s.dd} %. Un « toi » ruiné compte pour −100 %, donc ce chiffre monte vite quand beaucoup se ruinent.`],
+  streak:s=>['Plus longue série de défaites typique',`Sur ${s.N.toLocaleString('fr-CA')} paris, le « toi » typique vit au moins une série de ${s.streak} défaites de suite. Attends-toi à en vivre une comme ça : c'est normal avec ces cotes, pas une malchance exceptionnelle.`]
+};
+{const pop=document.createElement('div');pop.className='pop';pop.id='simPop';pop.setAttribute('role','tooltip');pop.hidden=true;pop.innerHTML='<b></b><p></p>';document.body.appendChild(pop);
+  let tm=0,held=null,x0=0,y0=0,swallow=false;
+  const hide=()=>{pop.hidden=true;if(held){held.classList.remove('held');held=null}};
+  const showFor=el=>{const f=EXPL[el.dataset.ex];if(!f)return;if(!simStats&&!['q50','q80','med'].includes(el.dataset.ex))return;
+    const[t,txt]=f(simStats||{});pop.querySelector('b').textContent=t;pop.querySelector('p').textContent=txt;pop.hidden=false;held=el;el.classList.add('held');
+    const r=el.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
+    pop.style.left=Math.max(10,Math.min(innerWidth-pw-10,r.left+r.width/2-pw/2))+'px';
+    pop.style.top=(r.top-ph-10>=10?r.top-ph-10:Math.min(innerHeight-ph-10,r.bottom+10))+'px';
+    swallow=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}};
+  const sim=$('#v-sim');
+  sim.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-ex]');clearTimeout(tm);if(!el)return;x0=e.clientX;y0=e.clientY;swallow=false;tm=setTimeout(()=>showFor(el),450)});
+  sim.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-x0)>10||Math.abs(e.clientY-y0)>10)clearTimeout(tm)});
+  ['pointerup','pointercancel'].forEach(t=>sim.addEventListener(t,()=>clearTimeout(tm)));
+  sim.addEventListener('contextmenu',e=>{if(e.target.closest('[data-ex]'))e.preventDefault()});
+  sim.addEventListener('click',e=>{if(swallow){e.preventDefault();e.stopPropagation();swallow=false}},true);
+  document.addEventListener('pointerdown',()=>{if(!pop.hidden)hide()},true);
+  addEventListener('scroll',()=>{if(!pop.hidden)hide()},{passive:true});
+  addEventListener('hashchange',hide);}
 function renderTiles(){const el=$('#tileBg');if(el)el.textContent=bingoN?bingoN+' bingo'+(bingoN>1?'s':'')+' jusqu\'ici':'À jouer pendant un match'}
 
 /* ---------- onglet Jeux : simulateur de chance ---------- */
@@ -1033,25 +1073,26 @@ function runSim(){
   const r=compute(bets(),txs()),start=r.bank>1?r.bank:100;
   const roi=pool.reduce((a,b)=>a+profit(b),0)/pool.reduce((a,b)=>a+(+b.stake),0);
   syncM();const adj=simSc==='none'?1-MARGE:simSc==='edge'?1.03:1+roi;
-  const RUNS=1000,DRAW=100,N=simN,paths=[],ends=[],dds=[],streaks=[];let bust=0;
-  for(let k=0;k<RUNS;k++){let bk=start,peak=start,dd=0,st=0,mx=0;const p=new Float32Array(N+1);p[0]=bk;
+  const RUNS=1000,DRAW=100,N=simN,paths=[],ends=[],dds=[],streaks=[],busts=[];let bust=0;
+  for(let k=0;k<RUNS;k++){let bk=start,peak=start,dd=0,st=0,mx=0,ba=0;const p=new Float32Array(N+1);p[0]=bk;
     for(let i=1;i<=N;i++){if(bk>0.01){const b=pool[Math.floor(Math.random()*pool.length)],o=+b.odds,s=Math.min(+b.stake,bk),q=Math.min(.97,adj/o);
         if(Math.random()<q){bk+=s*(o-1);st=0}else{bk-=s;st++;if(st>mx)mx=st}
-        if(bk>peak)peak=bk;dd=Math.max(dd,(peak-bk)/peak)}
+        if(bk>peak)peak=bk;dd=Math.max(dd,(peak-bk)/peak);if(bk<=0.01&&!ba)ba=i}
       p[i]=bk}
-    if(bk<=0.01)bust++;paths.push(p);ends.push(bk);dds.push(dd);streaks.push(mx)}
+    if(bk<=0.01){bust++;busts.push(ba)}paths.push(p);ends.push(bk);dds.push(dd);streaks.push(mx)}
   const per100=v=>Math.round(v*100/RUNS);
   const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(s.length/2)]},pc=(a,q)=>{const s=a.slice().sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(s.length*q))]};
   const qs=[.1,.25,.5,.75,.9],Q=qs.map(()=>new Float32Array(N+1)),alive=new Float32Array(N+1),col=new Float64Array(RUNS);
   for(let i=0;i<=N;i++){let a=0;for(let k=0;k<RUNS;k++){const v=paths[k][i];col[k]=v;if(v>0.01)a++}col.sort();qs.forEach((q,j)=>{Q[j][i]=col[Math.min(RUNS-1,Math.floor(RUNS*q))]});alive[i]=a/RUNS}
   simRes={paths:paths.slice(0,DRAW),Q,alive,start,N};drawSim();
-  const win=ends.filter(v=>v>start).length,eLow=pc(ends,.1),eHigh=pc(ends,.9),surv=ends.filter(v=>v>0.01),mEnd=surv.length?med(surv):0;
+  const win=ends.filter(v=>v>start).length,eHigh=pc(ends,.9),surv=ends.filter(v=>v>0.01),mEnd=surv.length?med(surv):0,ruinN=busts.length?med(busts):0,ddM=Math.round(med(dds)*100),stM=med(streaks);
+  simStats={N,start,mid:mEnd,surv:surv.length,hi:eHigh,ruinN,bustPct:per100(bust),dd:ddM,streak:stM};
   const scTxt=simSc==='none'?`Mise-o-jeu garde en moyenne ${fmtM(MARGE)} de chaque dollar misé`:simSc==='edge'?'tu as un petit avantage de 3 % sur les cotes':`tu continues au rythme de tes résultats réels (ROI de ${pct(roi)}), ce qui reste très incertain avec ${pool.length} paris`;
-  el.innerHTML=`<p class="simlead">Après <b>${N} paris</b>, <b>${per100(win)} « toi » sur 100</b> sont gagnants.</p>
-    <div class="simk"><div><span>Bankroll du milieu (non ruinés)</span><b class="num ${cls(mEnd-start)}">${surv.length?esc(money(mEnd)):'—'}</b></div><div><span>Départ</span><b class="num">${esc(money(start))}</b></div>
-    <div><span>1 fois sur 10, pire que</span><b class="num ${cls(eLow-start)}">${esc(money(eLow))}</b></div><div><span>1 fois sur 10, mieux que</span><b class="num ${cls(eHigh-start)}">${esc(money(eHigh))}</b></div>
-    <div><span>Pire baisse typique</span><b class="num">−${Math.round(med(dds)*100)} %</b></div><div><span>Plus longue série de défaites typique</span><b class="num">${med(streaks)}</b></div></div>
-    ${per100(bust)?`<p class="note neg">${per100(bust)} sur 100 ont vidé leur bankroll.</p>`:''}
+  el.innerHTML=`<p class="simlead">Après <b>${N.toLocaleString('fr-CA')} paris</b>, <b>${per100(win)} « toi » sur 100</b> sont gagnants.</p>
+    <div class="simk"><div data-ex="mid"><span>Bankroll du milieu (non ruinés)</span><b class="num ${cls(mEnd-start)}">${surv.length?esc(money(mEnd)):'—'}</b></div><div data-ex="start"><span>Départ</span><b class="num">${esc(money(start))}</b></div>
+    <div data-ex="ruin"><span>Ruine typique après</span><b class="num${ruinN?' neg':''}">${ruinN?ruinN+' paris':'Aucune ruine'}</b></div><div data-ex="hi"><span>1 fois sur 10, mieux que</span><b class="num ${cls(eHigh-start)}">${esc(money(eHigh))}</b></div>
+    <div data-ex="dd"><span>Pire baisse typique</span><b class="num">−${ddM} %</b></div><div data-ex="streak"><span>Plus longue série de défaites typique</span><b class="num">${stM}</b></div></div>
+    ${per100(bust)?`<p class="simbust">Finissent ruinés : ${per100(bust)} sur 100</p>`:''}
     <p class="note">Chaque « toi » reprend au hasard la cote et la mise de tes ${pool.length} vrais paris réglés, en supposant que ${scTxt}. Les chiffres viennent de 1 000 simulations (100 sont dessinées). Le simulateur montre l'effet de la chance. Il ne prédit pas l'avenir.</p>`;
 }
 function drawSim(){const cv=$('#simCv'),ca=$('#simAl'),lg=$('#simLeg');if(!simRes){cv.hidden=true;ca.hidden=true;lg.hidden=true;return}cv.hidden=false;ca.hidden=false;lg.hidden=false;
@@ -1063,7 +1104,7 @@ function drawSim(){const cv=$('#simCv'),ca=$('#simAl'),lg=$('#simLeg');if(!simRe
     const L=48,R=8,T=8,B=22,X=i=>L+(W-L-R)*i/N,Y=v=>T+(H-T-B)*(1-(Math.min(v,hi)-lo)/(hi-lo));
     x.font='11px Archivo,system-ui,sans-serif';x.fillStyle=cMut;x.textAlign='right';x.textBaseline='middle';
     for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);x.strokeStyle=cLine;x.lineWidth=1;x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.fillText(HIDE?'•••':Math.round(v)+' $',L-6,y)}
-    x.textAlign='center';x.textBaseline='top';x.fillText('0',X(0),H-B+6);x.fillText(String(Math.round(N/2)),X(N/2),H-B+6);x.fillText(String(N)+' paris',X(N)-24,H-B+6);
+    x.textAlign='center';x.textBaseline='top';x.fillText('0',X(0),H-B+6);x.fillText(String(Math.round(N/2)),X(N/2),H-B+6);x.fillText(N.toLocaleString('fr-CA')+' paris',X(N)-24,H-B+6);
     x.save();x.beginPath();x.rect(L,T,W-L-R,H-T-B);x.clip();
     const hl=simHl;x.lineWidth=1;x.globalAlpha=hl?.04:.1;
     for(const p of paths){x.strokeStyle=p[N]>start?cPos:cNeg;x.beginPath();for(let i=0;i<=N;i++){const y=Y(p[i]);i?x.lineTo(X(i),y):x.moveTo(X(i),y)}x.stroke()}
@@ -1079,7 +1120,7 @@ function drawSim(){const cv=$('#simCv'),ca=$('#simAl'),lg=$('#simLeg');if(!simRe
     x.font='600 12px Archivo,system-ui,sans-serif';x.fillStyle=cInk;x.textAlign='left';x.textBaseline='top';x.fillText('Non ruinés',0,0);
     x.font='11px Archivo,system-ui,sans-serif';x.fillStyle=cMut;x.textAlign='right';x.textBaseline='middle';
     for(const v of[0,.5,1]){const y=Y(v);x.strokeStyle=cLine;x.lineWidth=1;x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.fillText(Math.round(v*100)+' %',L-6,y)}
-    x.textAlign='center';x.textBaseline='top';x.fillText('0',X(0),H-B+4);x.fillText(String(Math.round(N/2)),X(N/2),H-B+4);x.fillText(String(N)+' paris',X(N)-24,H-B+4);
+    x.textAlign='center';x.textBaseline='top';x.fillText('0',X(0),H-B+4);x.fillText(String(Math.round(N/2)),X(N/2),H-B+4);x.fillText(N.toLocaleString('fr-CA')+' paris',X(N)-24,H-B+4);
     x.globalAlpha=.14;x.fillStyle=cNeg;x.beginPath();x.moveTo(X(0),Y(0));for(let i=0;i<=N;i++)x.lineTo(X(i),Y(alive[i]));x.lineTo(X(N),Y(0));x.closePath();x.fill();
     x.globalAlpha=1;x.strokeStyle=cNeg;x.lineWidth=2;x.beginPath();for(let i=0;i<=N;i++){const y=Y(alive[i]);i?x.lineTo(X(i),y):x.moveTo(X(i),y)}x.stroke();
     x.fillStyle=cNeg;x.font='800 12px Archivo,system-ui,sans-serif';x.textAlign='right';x.textBaseline='top';x.fillText('Fin : '+Math.round(alive[N]*100)+' %',W-R,0)}
