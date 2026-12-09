@@ -228,7 +228,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 35 (9 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 36 (9 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -1137,7 +1137,7 @@ function runSim(){
   const win=ends.filter(v=>v>start).length,pkM=med(peaks),pkAt=med(peakAts),wsM=med(wstreaks),ruM=Math.round(med(rises)*100),surv=ends.filter(v=>v>0.01),mEnd=surv.length?med(surv):0,ruinN=busts.length?med(busts):0,ddM=Math.round(med(dds)*100),stM=med(streaks);
   const avgS=pool.reduce((a,b)=>a+(+b.stake),0)/pool.length;let zeroAt=0;for(let i=0;i<=N;i++)if(Q[2][i]<=0.01){zeroAt=i;break}
   simStats={medEnd:Q[2][N],zeroAt,avg:avgS,sp:Math.round(avgS/start*100),ev:adj-1,gain:avgS*(adj-1),N,start,mid:mEnd,surv:surv.length,peak:pkM,peakAt:pkAt,wstreak:wsM,rise:ruM,ruinN,bustPct:per100(bust),dd:ddM,streak:stM};
-  const scTxt=simSc==='none'?`Mise-o-jeu garde en moyenne ${fmtM(MARGE)} de chaque dollar misé`:simSc==='edge'?'tu as un petit avantage de 3 % sur les cotes':`tu continues au rythme de tes résultats réels (ROI de ${pct(roi)}), ce qui reste très incertain avec ${pool.length} paris`;
+  const scTxt=simSc==='none'?`tu choisis tes paris ni mieux ni moins bien que le marché. Tu ne fais donc que payer la marge de Mise-o-jeu : elle garde en moyenne ${fmtM(MARGE)} de chaque dollar misé, soit environ ${money(avgS*MARGE)} par pari avec ta mise moyenne de ${money(avgS)}. Sur un petit nombre de paris, la chance peut cacher cette perte, mais plus tu paries, plus la marge finit par gagner`:simSc==='edge'?'tu as un petit avantage de 3 % sur les cotes':`tu continues au rythme de tes résultats réels (ROI de ${pct(roi)}), ce qui reste très incertain avec ${pool.length} paris`;
   el.innerHTML=`<p class="simlead">Après <b>${N.toLocaleString('fr-CA')} paris</b>, <b>${per100(win)} « toi » sur 100</b> sont gagnants.</p>
     <div class="simk"><div data-ex="mid"><span>Bankroll du milieu (non ruinés)</span><b class="num ${cls(mEnd-start)}">${surv.length?esc(money(mEnd)):'—'}</b></div><div data-ex="start"><span>Départ</span><b class="num">${esc(money(start))}</b></div>
     <div data-ex="ruin"><span>Ruine typique après</span><b class="num${ruinN?' neg':''}">${ruinN?ruinN+' paris':'Aucune ruine'}</b></div><div data-ex="peak" class="pkc"><span>Sommet typique après</span><b class="num">${pkAt?pkAt+' paris à '+esc(money(pkM)):'Jamais'}</b>${pkAt?'':'<small>jamais au-dessus du départ</small>'}</div>
