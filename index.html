@@ -85,6 +85,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .fcard .ft{font-size:13px;font-weight:600;color:rgb(255 255 255/.72)}
 .fcard p{margin:0;font-size:19px;line-height:1.42;font-weight:500;text-wrap:pretty}
 .fcard p+p{font-size:16px;color:rgb(255 255 255/.85)}
+.fcard p.fnote{font-size:13px;line-height:1.4;color:rgb(255 255 255/.62)}
 .fcard b{font-weight:800;white-space:nowrap}.fcard .fp{color:#5fe39d}.fcard .fn{color:#ff9ba6}
 .fnav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
 .fnav[hidden]{display:none}
@@ -219,7 +220,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 13 (8 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 14 (8 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -973,7 +974,7 @@ function buildFacts(){
   const S=v=>`<b class="${v>0.004?'fp':v<-0.004?'fn':''}">${esc(smoney(v))}</b>`,M=v=>`<b>${esc(money(v))}</b>`,B=t=>`<b>${esc(t)}</b>`;
   const pl=(n,w)=>n+' '+w+(n>1?'s':'');
   const sum=l=>{let n=0,w=0,st=0,net=0,imp=0;for(const b of l){const p=profit(b);n++;st+=+b.stake||0;net+=p;if(p>0)w++;imp+=1/(+b.odds||2)}return{n,w,st,net,roi:st?net/st:0,imp:n?imp/n:0}};
-  const F=[];const add=(pri,t,...ps)=>F.push({pri,t,h:ps.filter(Boolean).map(p=>'<p>'+p+'</p>').join('')});
+  const F=[];const add=(pri,t,...ps)=>F.push({pri,t,h:ps.filter(Boolean).map(p=>p[0]==='§'?'<p class="fnote">'+p.slice(1)+'</p>':'<p>'+p+'</p>').join('')});
   if(!all.length){add(1,'Bienvenue','Ajoute tes premiers paris : des constats sur tes résultats et tes habitudes apparaîtront ici.');return F}
   const T=sum(done);
   // où tu en es
@@ -1001,11 +1002,11 @@ function buildFacts(){
   // point fort / point faible : types
   {const g=groups(done,b=>mktLbl(b)).filter(r=>r.n>=2).sort((a,b)=>b.net-a.net),bt=g[0],wt=g[g.length-1];
    const ps=[];if(bt&&bt.net>0)ps.push(`Ce qui marche le mieux : ${B(bt.k)}, ${S(bt.net)} en ${pl(bt.n,'pari')}.`);if(wt&&wt!==bt&&wt.net<0)ps.push(`Ce qui te coûte le plus : ${B(wt.k)}, ${S(wt.net)} en ${pl(wt.n,'pari')}.`);
-   if(ps.length)add(65,'Tes sortes de paris',...ps)}
+   if(ps.length)add(65,'Tes sortes de paris',...ps,'§Total de tous tes paris de chaque sorte, en comptant seulement celles jouées au moins 2 fois.')}
   // équipes
   {const g=groups(done,b=>sideTeam(b)||null).filter(r=>r.n>=2).sort((a,b)=>b.net-a.net),bt=g[0],wt=g[g.length-1];
-   const ps=[];if(bt&&bt.net>0)ps.push(`L'équipe qui te rapporte le plus : ${B(teamArt(bt.k))}, ${S(bt.net)}.`);if(wt&&wt!==bt&&wt.net<0)ps.push(`Celle qui te coûte le plus : ${B(teamArt(wt.k))}, ${S(wt.net)}.`);
-   if(ps.length)add(58,'Tes équipes',...ps)}
+   const ps=[];if(bt&&bt.net>0)ps.push(`L'équipe qui te rapporte le plus : ${B(teamArt(bt.k))}, ${S(bt.net)} sur ${pl(bt.n,'pari')}.`);if(wt&&wt!==bt&&wt.net<0)ps.push(`Celle qui te coûte le plus : ${B(teamArt(wt.k))}, ${S(wt.net)} sur ${pl(wt.n,'pari')}.`);
+   if(ps.length)add(58,'Tes équipes',...ps,'§Total de tous tes paris sur chaque équipe, en comptant seulement celles jouées au moins 2 fois.')}
   // mises
   {const c=new Date();c.setDate(c.getDate()-7);const cut=ymd(c),rec=all.filter(b=>b.date>=cut),old=all.filter(b=>b.date<cut),av=l=>l.reduce((a,b)=>a+(+b.stake||0),0)/l.length;
    if(rec.length>=3&&old.length>=3){const a=av(rec),o=av(old),q=a/o;add(q>=1.5?75:34,'Tes mises',`Ta mise moyenne des 7 derniers jours est de ${M(a)}, contre ${M(o)} avant.`,q>=1.5?'Tes mises ont nettement augmenté.':q<=0.67?'Tu mises moins qu\'avant.':'C\'est assez stable.')}
