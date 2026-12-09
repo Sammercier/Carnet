@@ -183,10 +183,11 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .search{width:100%;min-height:46px;font-size:16px;padding:0 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 #simSc{gap:5px;overflow:visible}
-#simSc button{flex:1 0 auto;padding:0 5px;font-size:13px;white-space:nowrap}
-@media (max-width:420px){#simSc{gap:4px}#simSc button{padding:0 4px;font-size:12px}}
-@media (max-width:380px){#simSc button{padding:0 3px;font-size:11.5px}}
-@media (max-width:340px){#simSc button{padding:0 2px;font-size:10px}}
+#simSc button{flex:1 0 auto;padding:0 5px;font-size:13px;white-space:nowrap;line-height:1.15}
+#simSc .scr{display:block;font-size:.85em;font-weight:600}#simSc .scr:empty{display:none}
+@media (max-width:420px){#simSc{gap:4px}#simSc button{padding:0 4px;font-size:13px}}
+@media (max-width:380px){#simSc button{padding:0 3px;font-size:12.5px}}
+@media (max-width:340px){#simSc{gap:3px}#simSc button{padding:0 2px;font-size:11px}.cmp thead th{font-size:10.5px}}
 .chips button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:600}
 .chips button[aria-pressed=true]{background:var(--blueb);color:#fff;border-color:var(--blueb)}
 .count{font-size:13px;color:var(--mut);margin:12px 0 0}
@@ -233,7 +234,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 40 (9 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 42 (9 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -308,6 +309,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .cmp td small{display:block;font-size:11px;font-weight:600;color:var(--mut)}
 .cmp .on{background:var(--soft)}
 .cmp thead th.on{color:var(--ink)}
+.cmp thead .thr{display:block;white-space:nowrap;font-size:.82em;letter-spacing:-.01em}
+.cmp thead th{padding-left:1px;padding-right:1px}
 .cmpc{margin-top:12px;font-size:15px;line-height:1.5}
 .cmpc p{margin:0 0 8px}
 .cmpa{padding:10px 12px;border-radius:10px;background:var(--soft);border-left:4px solid var(--red)}
@@ -423,7 +426,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <button class="back" data-view="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Plus</button>
   <h2 class="stitle">Simulateur de chance</h2>
   <div class="scat"><p class="note">Plein de « toi » font chacun la même série de paris. Seule la chance change.</p>
-    <div class="chips" id="simSc"><button data-sc="none" aria-pressed="true">Sans avantage</button><button data-sc="now" aria-pressed="false">Ton rythme</button><button data-sc="edge" aria-pressed="false">Avantage +3 %</button><button data-sc="unit" aria-pressed="false">MPG</button></div>
+    <div class="chips" id="simSc"><button data-sc="none" aria-pressed="true">Sans<br>avantage</button><button data-sc="now" aria-pressed="false">Ton rythme<span class="scr"></span></button><button data-sc="edge" aria-pressed="false">Avantage<br>+3 %</button><button data-sc="unit" aria-pressed="false">MPG<span class="scr"></span></button></div>
     <label class="simm" id="simMRow"><span>Marge de Mise-o-jeu</span><input type="range" id="simM" min="0" max="15" step="0.5" value="7"><b id="simMv">7 %</b></label>
     <p class="simnl">Nombre de paris</p><div class="chips simn" id="simN"><button data-sn="100" aria-pressed="false">100</button><button data-sn="250" aria-pressed="true">250</button><button data-sn="500" aria-pressed="false">500</button><button data-sn="1000" aria-pressed="false">1 000</button></div>
     <canvas id="simCv" class="simcv" aria-label="Courbes de bankroll simulées"></canvas>
@@ -1191,9 +1194,10 @@ $('#simM').addEventListener('change',()=>{try{localStorage.setItem('carnet-paris
 function cssCol(v){const d=document.createElement('i');d.style.color=`var(${v})`;document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c}
 function runSim(){
   const pool=bets().filter(b=>(b.status==='won'||b.status==='lost')&&+b.odds>1&&+b.stake>0),el=$('#simOut');
-  if(pool.length<10){simRes=null;$('#simCmp').innerHTML='';el.innerHTML=`<p class="note">Il faut au moins 10 paris gagnés ou perdus pour lancer le simulateur. Tu en as ${pool.length}.</p>`;$('#simCv').hidden=true;return}
+  if(pool.length<10){$$('#simSc .scr').forEach(e=>e.textContent='');simRes=null;$('#simCmp').innerHTML='';el.innerHTML=`<p class="note">Il faut au moins 10 paris gagnés ou perdus pour lancer le simulateur. Tu en as ${pool.length}.</p>`;$('#simCv').hidden=true;return}
   const r=compute(bets(),txs()),start=r.bank>1?r.bank:100;
   const roi=pool.reduce((a,b)=>a+profit(b),0)/pool.reduce((a,b)=>a+(+b.stake),0);
+  $$('#simSc .scr').forEach(e=>e.textContent='ROI\u00a0: '+pct(roi).replace(' ','\u00a0'));
   syncM();const adj=simSc==='none'?1-MARGE:simSc==='edge'?1.03:1+roi,UN=simSc==='unit';
   if(UN&&!unitOK()){simRes=null;simStats=null;drawSim();el.innerHTML='<p class="note" style="margin-top:14px">Pour simuler « Miser pour gagner », entre d\'abord la valeur d\'une unité dans le <button class="lnk" data-view="calcul">calculateur de mise</button>.</p>';renderCmp(pool,start,roi,N,null);return}
   let sumS=0,nS=0;
@@ -1260,7 +1264,7 @@ function renderCmp(pool,start,roi,N,cur){
   const better=uok&&R.unit.b<R.now.b-2;
   const act=better?`prévois ta bankroll pour le scénario sans avantage, et suis ton calculateur de mise : au même rythme, ${R.unit.b?R.unit.b+' « toi » sur 100 se ruinent':'presque aucun « toi » ne se ruine'} au lieu de ${R.now.b} sur 100.`:minB>=20?`prévois ta bankroll pour le scénario sans avantage, et vise des mises d'environ 2 à 3 % de ta bankroll (autour de ${HIDE?'••':unit} $ au lieu de ${HIDE?'••':Math.round(avg)} $).`:'prévois ta bankroll pour le scénario sans avantage, et considère les autres comme un bonus possible.';
   $('#simCmp').innerHTML=`<h3 class="cmph">Comparaison des 4 scénarios</h3><p class="note" style="margin:2px 0 10px">Mêmes paris, ${N.toLocaleString('fr-CA')} paris chacun, marge de ${fmtM(MARGE)} pour « sans avantage ». « MPG » (miser pour gagner) garde ton rythme, mais mise selon ton calculateur de mise.</p>
-    <table class="cmp"><thead><tr><th></th><th>Sans avantage</th><th class="on">Ton rythme</th><th>Avantage +3&nbsp;%</th><th>MPG</th></tr></thead><tbody>
+    <table class="cmp"><thead><tr><th></th><th>Sans avantage</th><th class="on">Ton rythme<span class="thr">ROI&nbsp;: ${esc(pct(roi)).replace(' ','&nbsp;')}</span></th><th>Avantage +3&nbsp;%</th><th>MPG<span class="thr">ROI&nbsp;: ${esc(pct(roi)).replace(' ','&nbsp;')}</span></th></tr></thead><tbody>
     ${row('Gagnants',r=>r.w+' %')}${row('Ruinés',r=>`<span class="${r.b?'neg':''}">${r.b} %</span>`)}${row('Milieu (non ruinés)',r=>r.surv?`<span class="${cls(r.mid-start)}">${esc(money(r.mid))}</span>`:'—')}${row('Ruine typique',r=>r.ruinN?r.ruinN+' paris':'—')}${row('Sommet typique',r=>r.pkAt?`${r.pkAt} paris<small>${esc(money(r.pk))}</small>`:'Jamais')}
     </tbody></table>
     <div class="cmpc">${c.map(x=>'<p>'+x+'</p>').join('')}<p class="cmpa"><b>À retenir :</b> ${act}</p></div>`;
