@@ -262,7 +262,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 46 (9 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 47 (9 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -668,6 +668,7 @@ const S={mode:null,col:null};
 const LKEY='carnet-paris-v1';
 
 const bets=()=>[...items.values()].filter(x=>x.kind==='bet');
+const isMoj=x=>x.src==='moj'||String(x.id||'').startsWith('moj-');
 const txs=()=>[...items.values()].filter(x=>x.kind==='tx');
 const byDate=(a,b)=>(a.date||'').localeCompare(b.date||'')||(a.ts||0)-(b.ts||0);
 const profit=b=>{const s=+b.stake||0;switch(b.status){case'won':return s*((+b.odds||1)-1);case'lost':return -s;case'cash':return(+b.ret||0)-s;default:return 0}};
@@ -986,7 +987,7 @@ fb.addEventListener('submit',e=>{
   if(NEEDSIDE.includes(E.mkt.value)&&!['home','away'].includes(curSide)){c.className='calc err';c.textContent='Choisis l\'équipe sur laquelle tu paries.';return}
   if((curSide==='home'&&!E.home.value)||(curSide==='away'&&!E.away.value)){c.className='calc err';c.textContent='Choisis l\'équipe '+(curSide==='home'?'à domicile':'visiteuse')+' du match.';return}
   const old=editId?items.get(editId):null;
-  const b={id:old?old.id:uid('b'),kind:'bet',ts:old?.ts||Date.now(),sport:'LNH',home:E.home.value,away:E.away.value,mkt:E.mkt.value,side:curSide||'none',pick:E.pick.value.trim(),evt:'',btype:E.mkt.value==='other'&&old&&old.btype?old.btype:'',live:E.live.checked,conf:curConf||null,close:(()=>{const c=parseOdds(E.close.value);return!E.live.checked&&c>1?+c.toFixed(4):null})(),oth:parseOth(E.oth.value).map(x=>+x.toFixed(4)),odds:+o.toFixed(4),stake:+s.toFixed(2),status:curSt,ret:curSt==='cash'?(+num(E.ret.value).toFixed(2)||0):null,date:E.date.value||today(),book:E.book.value.trim(),note:E.note.value.trim()};
+  const b={id:old?old.id:uid('b'),kind:'bet',ts:old?.ts||Date.now(),sport:'LNH',home:E.home.value,away:E.away.value,mkt:E.mkt.value,side:curSide||'none',pick:E.pick.value.trim(),evt:'',btype:E.mkt.value==='other'&&old&&old.btype?old.btype:'',live:E.live.checked,conf:curConf||null,close:(()=>{const c=parseOdds(E.close.value);return!E.live.checked&&c>1?+c.toFixed(4):null})(),oth:parseOth(E.oth.value).map(x=>+x.toFixed(4)),odds:+o.toFixed(4),stake:+s.toFixed(2),status:curSt,ret:curSt==='cash'?(+num(E.ret.value).toFixed(2)||0):null,date:E.date.value||today(),book:E.book.value.trim(),note:E.note.value.trim(),...(old&&old.src?{src:old.src}:{}),...(old&&old.guess&&old.status===curSt?{guess:true}:{})};
   closeSheet();if(b.status==='won'&&(!old||old.status!=='won'))celebrate(b);save(b);toast(old?'Pari modifié':'Pari ajouté');
 });
 function openTx(id,type){
@@ -1451,7 +1452,7 @@ let impPlan=[];
 function planImport(list){
   return list.map(b=>{const ex=items.get(b.id);
     if(ex){if(ex.status!==b.status)return{b:{...ex,status:b.status,ret:b.ret,odds:b.odds},act:'upd'};return{b,act:'same'}}
-    const dup=bets().find(x=>x.src!=='moj'&&x.date===b.date&&Math.abs((+x.stake)-b.stake)<0.005&&Math.abs((+x.odds)-b.odds)<0.011);
+    const dup=bets().find(x=>!isMoj(x)&&x.date===b.date&&Math.abs((+x.stake)-b.stake)<0.005&&Math.abs((+x.odds)-b.odds)<0.011);
     if(dup)return{b,act:'dup'};return{b,act:'new'}});
 }
 const ACT={new:['Nouveau','new'],upd:['Résultat mis à jour','upd'],same:['Déjà importé',''],dup:['Semble déjà saisi à la main','']};
@@ -1644,7 +1645,7 @@ function riskSignals(){
    const c=new Map();for(const b of all){c.set(b.date,(c.get(b.date)||0)+1)}const[dd,mx]=[...c.entries()].filter(([d])=>d>=daysAgo(30)).sort((a,b)=>b[1]-a[1])[0]||[];
    if(mx>=6)add(1,'Journée très chargée',`Le ${esc(fdate(dd))}, tu as placé ${mx} paris.`,'Beaucoup de paris dans une même journée, c\'est souvent signe qu\'on joue pour l\'action plus que pour l\'analyse.')}
   // 7. paris la nuit (heure réelle des paris importés)
-  {const night=all.filter(b=>b.src==='moj'&&b.date>=daysAgo(30)&&new Date(b.ts).getHours()<5);
+  {const night=all.filter(b=>isMoj(b)&&b.date>=daysAgo(30)&&new Date(b.ts).getHours()<5);
    if(night.length>=3)add(1,'Paris de nuit',`${night.length} paris placés entre minuit et 5 h dans les 30 derniers jours.`,'Jouer tard, fatigué, mène plus souvent à des décisions impulsives.')}
   // 8. cotes de plus en plus longues
   if(all.length>=10){const o=all.map(b=>+b.odds||0),last=av(o.slice(-5)),prev=av(o.slice(-15,-5));if(last>=3&&last>=prev*1.5)add(1,'Cotes de plus en plus longues',`Tes 5 derniers paris ont une cote moyenne de ${esc(fodds(last))}, contre ${esc(fodds(prev))} avant.`,'Les grosses cotes gagnent rarement : elles vident la bankroll plus vite.')}
