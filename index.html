@@ -76,7 +76,12 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .facts{margin-top:24px}
 .fscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-radius:14px;overscroll-behavior-x:contain}
 .fscroll::-webkit-scrollbar{display:none}
-.fcard{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;background:var(--blueb);color:#fff;border-radius:14px;border-bottom:5px solid var(--red);padding:18px 20px 20px;min-height:176px;display:flex;flex-direction:column;gap:10px}
+.fcard{position:relative;overflow:hidden;flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;background:var(--blueb);color:#fff;border-radius:14px;border-bottom:5px solid var(--red);padding:18px 20px 20px;min-height:176px;display:flex;flex-direction:column;gap:10px}
+.fcard>*{position:relative;z-index:1}
+.fcard .fvig{position:absolute;inset:0;z-index:0;pointer-events:none;animation:fvg var(--hb,1.6s) ease-in-out infinite}
+.fcard .fbeat{display:inline-block;color:#ff9ba6;animation:fbt var(--hb,1.6s) ease-in-out infinite}
+@keyframes fvg{0%,100%{box-shadow:inset 0 0 18px 2px rgba(255,30,50,.15)}12%{box-shadow:inset 0 0 46px 14px rgba(255,30,50,.75)}24%{box-shadow:inset 0 0 22px 4px rgba(255,30,50,.25)}36%{box-shadow:inset 0 0 40px 12px rgba(255,30,50,.65)}}
+@keyframes fbt{0%,100%{transform:scale(1)}12%{transform:scale(1.25)}24%{transform:scale(1)}36%{transform:scale(1.18)}}
 .fcard .ft{font-size:13px;font-weight:600;color:rgb(255 255 255/.72)}
 .fcard p{margin:0;font-size:19px;line-height:1.42;font-weight:500;text-wrap:pretty}
 .fcard p+p{font-size:16px;color:rgb(255 255 255/.85)}
@@ -86,6 +91,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .fnav button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--blue)}
 .fnav button:disabled{opacity:.3}
 .fnav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fcard .fbadge{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-right:7px;vertical-align:1px;color:#fff}
+.fbadge.l2{background:#e0364a}.fbadge.l1{background:#e3a008;color:#1b1400}.fbadge.l0{background:rgb(255 255 255/.22)}
+.fcard a{color:#fff;font-weight:800}
 .fdots{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:70%}
 .fdots i{width:7px;height:7px;border-radius:4px;background:var(--line);transition:width .2s,background .2s}
 .fdots i.on{width:20px;background:var(--blue)}
@@ -105,7 +113,6 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .rhelp a{color:var(--blue);font-weight:700}
 .rok{font-size:14px;color:var(--mut);margin:0}
 </style>
-  <div class="risk" id="risk"></div>
   <div class="facts" id="facts" aria-roledescription="carrousel" aria-label="Constats sur tes paris">
     <div class="fscroll" id="fScroll" tabindex="0"></div>
     <div class="fnav"><button id="fPrev" aria-label="Constat précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="fdots" id="fDots"></span><button id="fNext" aria-label="Constat suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
@@ -212,7 +219,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 11 (8 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 13 (8 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -587,7 +594,7 @@ function renderDash(){
   $('#dBank').textContent=money(r.bank);
   $('#dSub').textContent=r.pendingN?`dont ${money(r.pending)} en jeu sur ${r.pendingN} pari${r.pendingN>1?'s':''} · ${money(r.avail)} disponible`:(r.dep||r.wd?`Déposé net : ${money(r.dep-r.wd)}`:'');
   $('#dEq').innerHTML=eqHTML(r);
-  renderFacts();renderRisk();
+  renderFacts();
   $('#lamp').classList.toggle('on',r.net>0.004);
   pts=series();drawChart();
   const lim=+settings.limit||0,mo=today().slice(0,7),mDep=ts.filter(t=>t.type==='dep'&&(t.date||'').startsWith(mo)).reduce((a,t)=>a+(+t.amount||0),0);
@@ -972,12 +979,14 @@ function buildFacts(){
   // où tu en es
   if(done.length)add(80,'Où tu en es',`Depuis le ${esc(fdate(done[0].date))}, tu es à ${S(T.net)} sur ${pl(T.n,'pari')} réglé${T.n>1?'s':''}.`,`Ça donne un ROI de ${B(pct(T.roi))} sur ${M(T.st)} misés.`);
   // en jeu
-  if(pend.length){const st=pend.reduce((a,b)=>a+(+b.stake||0),0),g=pend.reduce((a,b)=>a+b.stake*(b.odds-1),0);add(90,'En jeu maintenant',`Tu as ${M(st)} en jeu sur ${pl(pend.length,'pari')}.`,`S'il${pend.length>1?'s passent tous':' passe'}, tu gagnes ${S(g)}.`)}
+  if(pend.length){const st=pend.reduce((a,b)=>a+(+b.stake||0),0),g=pend.reduce((a,b)=>a+b.stake*(b.odds-1),0),bk=compute(bets(),txs()).bank,q=bk>0?st/bk:0;
+    if(q>=0.2){add(91,'En jeu maintenant',`Tu as ${M(st)} en jeu, <b class="fbeat">${Math.round(q*100)} %</b> de ta bankroll.`,`Sur ${pl(pend.length,'pari')}. S'il${pend.length>1?'s passent tous':' passe'}, tu gagnes ${S(g)}.`);F[F.length-1].hot=q>=0.6?0.8:q>=0.4?1.15:1.6}
+    else add(90,'En jeu maintenant',`Tu as ${M(st)} en jeu sur ${pl(pend.length,'pari')}.`,`S'il${pend.length>1?'s passent tous':' passe'}, tu gagnes ${S(g)}.`)}
   // série en cours + meilleure série
   {let k=0,w=null;for(let i=done.length-1;i>=0;i--){const p=profit(done[i]);if(Math.abs(p)<0.005)continue;const ww=p>0;if(w===null)w=ww;if(ww!==w)break;k++}
    let best=0,c=0;for(const b of done){const p=profit(b);if(p>0){c++;best=Math.max(best,c)}else if(p<0)c=0}
    if(k>=2&&w)add(k>=3?85:55,'Série en cours',`${B(k+' victoires')} de suite !`,best>k?`Ta meilleure série jusqu'ici est de ${best}.`:`C'est ta meilleure série jusqu'ici.`);
-   if(k>=2&&w===false)add(k>=3?95:60,'Série en cours',`Tu es sur une série de ${B(k+' défaites')} de suite.`,k>=3?'Ça peut valoir la peine de prendre une pause avant le prochain pari.':'')}
+   if(k>=2&&k<4&&w===false)add(k>=3?95:60,'Série en cours',`Tu es sur une série de ${B(k+' défaites')} de suite.`,k>=3?'Ça peut valoir la peine de prendre une pause avant le prochain pari.':'')}
   // tendance récente
   if(done.length>=8){const n=done.length>=15?10:5,r=sum(done.slice(-n)),d=r.roi-T.roi;
     add(Math.abs(d)>0.15?72:45,'Ta tendance',`Sur tes ${n} derniers paris : ${pl(r.w,'gagné')}, ${S(r.net)}.`,`${d>0.05?'Mieux':d<-0.05?'Moins bien':'À peu près comme'} que ta moyenne (ROI ${esc(pct(r.roi))} contre ${esc(pct(T.roi))}).`)}
@@ -986,7 +995,7 @@ function buildFacts(){
   // après une perte
   {const aL=[],aW=[];for(let i=1;i<all.length;i++){const p=profit(all[i-1]);if(all[i-1].status==='pending'||all[i-1].status==='void'||Math.abs(p)<0.005)continue;(p<0?aL:aW).push(+all[i].stake||0)}
    if(aL.length>=3&&aW.length>=3){const l=aL.reduce((a,x)=>a+x,0)/aL.length,w=aW.reduce((a,x)=>a+x,0)/aW.length,q=l/w;
-     if(q>=1.3)add(q>=1.6?88:68,'Après une défaite',`Après une défaite, ta mise suivante est en moyenne ${B(q.toFixed(1).replace('.',',')+' fois')} plus grosse qu'après une victoire.`,`${esc(money(l))} contre ${esc(money(w))}. C'est le réflexe classique de vouloir se refaire.`);
+     if(q>=1.3){/* couvert par « Envie de te refaire » */}else if(false)add(0,'',`Après une défaite, ta mise suivante est en moyenne ${B(q.toFixed(1).replace('.',',')+' fois')} plus grosse qu'après une victoire.`,`${esc(money(l))} contre ${esc(money(w))}. C'est le réflexe classique de vouloir se refaire.`);
      else if(q<=0.8)add(35,'Après une défaite',`Après une défaite, tu mises moins : ${M(l)} en moyenne, contre ${M(w)} après une victoire.`);
      else add(30,'Après une défaite',`Tes mises restent stables, que tu viennes de gagner ou de perdre.`,`Environ ${esc(money(l))} après une défaite, ${esc(money(w))} après une victoire.`)}}
   // point fort / point faible : types
@@ -1017,21 +1026,32 @@ function buildFacts(){
    if(bw)add(20,'Fun fact',`Ton plus beau coup, le ${esc(fdate(bw.date))} : ${S(profit(bw))} sur ${B(betTitle(bw))}.`,[matchStr(bw),mktLbl(bw),'cote '+fodds(bw.odds)].filter(Boolean).map(esc).join(' · '))}
   {const W=done.filter(b=>profit(b)>0),L=done.filter(b=>profit(b)<0),av=l=>l.reduce((a,b)=>a+(+b.odds||0),0)/l.length;
    if(W.length>=2&&L.length>=2)add(19,'Fun fact',`Tes paris gagnants avaient une cote moyenne de ${B(fodds(av(W)))}, tes paris perdants de ${B(fodds(av(L)))}.`)}
+  if(all.length>=3){const sig=riskSignals();
+    for(const x of sig){F.push({pri:x.lv===2?97:x.lv===1?76:18,t:x.t,lv:x.lv,h:x.p.map(p=>'<p>'+p+'</p>').join('')})}
+    if(!sig.some(x=>x.lv>0))F.push({pri:17,t:'Habitudes de jeu',lv:0,h:'<p>Aucun signal à risque pour l\'instant.</p><p>L\'app surveille tes mises, l\'envie de te refaire, tes dépôts, tes pertes, la fréquence de tes paris, les paris de nuit, les cotes longues et les combos.</p>'});
+  }
   return F.sort((a,b)=>b.pri-a.pri);
 }
+let factN=0;
+const LVL=['Bas','Moyen','Élevé'];
 function renderFacts(){
-  const sc=$('#fScroll');if(!sc)return;const F=buildFacts();
-  sc.innerHTML=F.map((f,i)=>`<article class="fcard" aria-label="${i+1} sur ${F.length}"><span class="ft">${esc(f.t)}</span>${f.h}</article>`).join('');
+  const sc=$('#fScroll');if(!sc)return;const F=buildFacts(),n=F.length;factN=n;
+  const card=(f,i,clone)=>`<article class="fcard${f.hot?' hot':''}"${f.hot?` style="--hb:${f.hot}s"`:''}${clone?' aria-hidden="true"':` aria-label="${i+1} sur ${n}"`}>${f.hot?'<div class="fvig"></div>':''}<span class="ft">${f.lv!==undefined?`<span class="fbadge l${f.lv}">${LVL[f.lv]}</span>`:''}${esc(f.t)}</span>${f.h}</article>`;
+  sc.innerHTML=n>1?card(F[n-1],n-1,true)+F.map((f,i)=>card(f,i)).join('')+card(F[0],0,true):F.map((f,i)=>card(f,i)).join('');
   $('#fDots').innerHTML=F.map(()=>'<i></i>').join('');
-  factIdx=Math.min(factIdx,F.length-1);
-  requestAnimationFrame(()=>{if(sc.clientWidth)sc.scrollLeft=factIdx*(sc.clientWidth+12);updFactNav()});
-  $('#facts').querySelector('.fnav').hidden=F.length<2;
+  factIdx=Math.max(0,Math.min(factIdx,n-1));
+  requestAnimationFrame(()=>{const w=sc.clientWidth+12;if(sc.clientWidth)sc.scrollLeft=(n>1?factIdx+1:factIdx)*w;updFactNav()});
+  $('#facts').querySelector('.fnav').hidden=n<2;
 }
-function updFactNav(){const sc=$('#fScroll'),n=sc.children.length,w=sc.clientWidth+12;if(w>12)factIdx=Math.max(0,Math.min(n-1,Math.round(sc.scrollLeft/w)));
-  $$('#fDots i').forEach((d,i)=>d.classList.toggle('on',i===factIdx));$('#fPrev').disabled=factIdx<=0;$('#fNext').disabled=factIdx>=n-1}
-{let raf=0;$('#fScroll').addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(updFactNav)},{passive:true})}
-const goFact=d=>{const sc=$('#fScroll');const n=sc.children.length;factIdx=Math.max(0,Math.min(n-1,factIdx+d));sc.scrollTo({left:factIdx*(sc.clientWidth+12),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+const factPos=()=>{const sc=$('#fScroll'),w=sc.clientWidth+12;return w>12?Math.round(sc.scrollLeft/w):0};
+function updFactNav(){const n=factN,sc=$('#fScroll');if(sc.clientWidth<=0)return;const p=factPos();factIdx=n>1?((p-1)%n+n)%n:p;
+  $$('#fDots i').forEach((d,i)=>d.classList.toggle('on',i===factIdx))}
+function wrapFacts(){const sc=$('#fScroll'),n=factN,w=sc.clientWidth+12;if(n<2||w<=12)return;const p=factPos();
+  if(p<=0)sc.scrollLeft=n*w;else if(p>=n+1)sc.scrollLeft=w}
+{let raf=0,tm=0;$('#fScroll').addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(updFactNav);clearTimeout(tm);tm=setTimeout(wrapFacts,140)},{passive:true})}
+const goFact=d=>{const sc=$('#fScroll');if(factN<2)return;const w=sc.clientWidth+12;sc.scrollTo({left:(factPos()+d)*w,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 $('#fPrev').addEventListener('click',()=>goFact(-1));$('#fNext').addEventListener('click',()=>goFact(1));
+const roFacts=new ResizeObserver(()=>{const sc=$('#fScroll'),w=sc.clientWidth+12;if(sc.clientWidth)sc.scrollLeft=(factN>1?factIdx+1:factIdx)*w});roFacts.observe($('#fScroll'));
 $('#fScroll').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')goFact(-1);if(e.key==='ArrowRight')goFact(1)});
 
 /* ---------- habitudes de jeu : signaux à surveiller ---------- */
