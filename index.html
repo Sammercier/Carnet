@@ -184,6 +184,18 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .slperf:before{left:-23px}.slperf:after{right:-23px}
 .slf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 14px 4px;font-size:12px;color:var(--mut)}
 .slf b{display:block;font-size:16px;font-weight:800;color:var(--ink);margin-top:1px}.slf b.pos{color:var(--pos)}
+.stars{display:inline-flex;gap:2px}
+.stars button{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--line)}
+.stars svg{width:22px;height:22px;fill:currentColor}
+.stars button[aria-pressed=true]{color:var(--blue)}
+.stars button:active,.slst button:active{transform:scale(.9)}
+.slth{display:flex;align-items:center;min-width:0;font:inherit;color:inherit;text-align:left;white-space:nowrap}
+.slst{display:inline-flex;align-items:center;gap:0;margin-right:-6px}
+.slst>span{margin-right:4px;white-space:nowrap}
+.slst button{width:26px;height:26px;display:grid;place-items:center;color:light-dark(#c3c9e6,#3a4170)}
+.slst svg{width:17px;height:17px;fill:currentColor}
+.slst button[aria-pressed=true]{color:var(--blue)}
+#fConf{margin-top:6px}
 .sla{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 14px 12px}
 .sla .clsl{margin:0;padding:0;flex:1;min-width:0;flex-wrap:wrap}
 .sla .qa{margin-left:auto}
@@ -250,7 +262,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 45 (9 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 46 (9 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -411,6 +423,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <h3 class="h3">Domicile ou visiteur</h3><div class="brk" id="sSide"></div>
 </div>
   <div class="scat"><h2>Par tranche de cote</h2><div class="brk" id="sOdds"></div></div>
+  <div class="scat"><h2>Par niveau de confiance</h2><div class="brk" id="sConf"></div></div>
   <div class="scat"><h2>Cote à la fermeture</h2><div id="sClv"></div></div>
 </section>
 <section class="view more" id="v-more" hidden>
@@ -537,6 +550,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <label class="field">Cote<input name="odds" required inputmode="decimal" autocomplete="off"></label>
       <label class="field">Mise ($)<input name="stake" required inputmode="decimal" autocomplete="off"></label>
     </div>
+    <div class="field" id="lConf">Confiance <span style="font-weight:400;color:var(--mut)">(facultatif)</span><div class="stars" id="fConf"><button type="button" data-fcf="1" aria-label="Confiance 1 sur 3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg></button><button type="button" data-fcf="2" aria-label="Confiance 2 sur 3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg></button><button type="button" data-fcf="3" aria-label="Confiance 3 sur 3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg></button></div></div>
     <label class="field" id="lClose">Cote à la fermeture <span style="font-weight:400;color:var(--mut)">(facultatif, au début du match)</span><input name="close" inputmode="decimal" autocomplete="off" placeholder="ex. 2,10"></label>
     <label class="field" id="lRet" hidden>Montant reçu au cash-out ($)<input name="ret" inputmode="decimal" autocomplete="off"></label>
     <div class="g2">
@@ -785,7 +799,7 @@ function slipRow(b){
   const arm=qArm&&qArm.id===b.id,tn=TEAMS[sideTeam(b)]||'',g=b.stake*(b.odds-1);
   const meta=[matchStr(b),mktLbl(b),b.live?'En direct':''].filter(Boolean).join(' · ');
   const qa=arm?`<div class="qa qcf"><button class="qok ${qArm.q==='won'?'w':'l'}" data-qc="${qArm.q}" data-id="${esc(b.id)}">${qArm.q==='won'?'Confirmer gagné':'Confirmer perdu'}</button><button class="qno" data-qx="1" aria-label="Annuler"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>`:`<div class="qa"><button class="qw" data-q="won" data-id="${esc(b.id)}" aria-label="Gagné"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="ql" data-q="lost" data-id="${esc(b.id)}" aria-label="Perdu"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>`;
-  return `<li class="slip"><button class="slipb" data-edit="${esc(b.id)}"><span class="slt"><span><span class="sp">En cours</span>${esc(fdate(b.date))} · ${esc(b.sport||'LNH')}</span><span>${esc(b.book||'')}</span></span>
+  return `<li class="slip"><div class="slt"><button class="slth" data-edit="${esc(b.id)}"><span class="sp">En cours</span>${esc(fdate(b.date))} · ${esc(b.sport||'LNH')}</button><span class="slst"><span>${esc(CONFL[+b.conf||0]||'Ta confiance ?')}</span>${[1,2,3].map(i=>`<button data-cf="${i}" data-id="${esc(b.id)}" aria-label="Confiance ${i} sur 3" aria-pressed="${i<=(+b.conf||0)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg></button>`).join('')}</span></div><button class="slipb" data-edit="${esc(b.id)}">
   <span class="slm"><span><small>${esc(meta)}</small><b>${esc(betTitle(b))}</b>${tn?`<small>${esc(tn)}</small>`:''}</span><span class="slo num">${esc(fodds(b.odds))}</span></span>
   <span class="slperf"></span>
   <span class="slf"><span>Mise<b class="num">${esc(money(b.stake))}</b></span><span>Gain possible<b class="num pos">${esc(smoney(g))}</b></span><span>Retour<b class="num">${esc(money(b.stake*b.odds))}</b></span></span></button>
@@ -847,9 +861,24 @@ const OB=['moins de 1,50','1,50 à 1,99','2,00 à 2,99','3,00 à 4,99','5,00 et 
 const oddsB=o=>o<1.5?OB[0]:o<2?OB[1]:o<3?OB[2]:o<5?OB[3]:OB[4];
 function clvSum(list){const l=list.map(clvOf).filter(c=>c!=null);if(!l.length)return{n:0};const beat=l.filter(c=>c>0.0005).length;return{n:l.length,beat,avg:l.reduce((a,c)=>a+c,0)/l.length}}
 function renderClv(bs){const el=$('#sClv'),c=clvSum(bs),pre=bs.filter(b=>!b.live&&b.status!=='void').length,cov=pre?Math.round(c.n/pre*100):0;
-  if(c.n<5){el.innerHTML=`<p class="note" style="margin:0">La cote au début du match est la meilleure estimation du marché : elle tient compte des gardiens, des blessures et de l'argent de tous les parieurs. Si tu prends souvent un meilleur prix qu'elle, c'est le signe le plus fiable d'un vrai avantage, et ça se voit après 30 à 50 paris, bien avant que tes gains le montrent. ${c.n?`Notés : ${c.n} sur ${pre} paris d'avant-match. Encore ${5-c.n} à noter.`:'Touche « + Cote finale » sous un pari en cours, ou remplis le champ dans le pari.'}</p>`;return}
+  if(c.n<5){el.innerHTML=`<p class="note" style="margin:0">La cote au début du match est la meilleure estimation du marché : elle tient compte des gardiens, des blessures et de l'argent de tous les parieurs. Si tu prends souvent un meilleur prix qu'elle, c'est le signe le plus fiable d'un vrai avantage, et ça se voit après 30 à 50 paris, bien avant que tes gains le montrent. Notés : ${c.n} sur ${pre} paris d'avant-match. ${c.n?`Encore ${5-c.n} à noter avant les résultats.`:'Touche « + Cote finale » sur un pari en cours, ou remplis le champ dans le pari.'}</p>`;return}
   const pb=c.beat/c.n,msg=c.avg>0.01&&pb>=0.55?'Tu prends souvent un meilleur prix que le marché final. C\'est le meilleur signe d\'un vrai avantage, plus fiable que tes gains à court terme.':c.avg<-0.01?'La cote monte souvent après ton pari : tu prends un moins bon prix que le marché final. Parier plus près du match, ou attendre un meilleur prix, pourrait aider.':'Tu es à peu près au prix du marché final : ni avantage ni désavantage visible pour l\'instant.';
   el.innerHTML=`<div class="kp"><div><span>Paris notés</span><b class="num">${c.n} sur ${pre}</b><small>${cov} % de tes paris d'avant-match</small></div><div><span>Cote finale battue</span><b class="num">${Math.round(pb*100)} %</b><small>${c.beat} sur ${c.n}</small></div><div><span>CLV moyen</span><b class="num ${c.avg>0.0005?'pos':c.avg<-0.0005?'neg':''}">${esc(pct(c.avg))}</b><small>ta cote ÷ cote finale − 1</small></div></div><p class="note" style="margin:10px 0 0">CLV (closing line value) : l'écart entre la cote que tu as prise et la cote au début du match. Positif = tu as eu un meilleur prix que le marché final.</p><p class="note" style="margin:12px 0 0">${msg}</p>`}
+function confMsg(wc){
+  const S=['','★','★★','★★★'],P=v=>(v>0?'+':'')+(v*100).toFixed(1).replace('.',',')+' %',F=v=>v.toFixed(2).replace('.',',');
+  const G={};for(const b of wc){const k=+b.conf,g=G[k]||(G[k]={k,n:0,st:0,net:0,w:0,os:0});const p=profit(b);g.n++;g.st+=+b.stake||0;g.net+=p;g.os+=+b.odds||0;if(p>0)g.w++}
+  for(const g of Object.values(G)){g.roi=g.st?g.net/g.st:0;g.wr=g.w/g.n;g.ao=g.os/g.n}
+  const L=Object.values(G).filter(g=>g.n>=5).sort((a,b)=>a.k-b.k);
+  if(wc.length<10)return`<b>Trop tôt pour conclure.</b> Seulement ${wc.length} pari${wc.length>1?'s':''} réglé${wc.length>1?'s':''} avec une confiance. Continue de noter tes étoiles avant chaque match : la comparaison devient parlante vers 20 à 30 paris par niveau.`;
+  if(L.length<2)return`<b>Pas encore de comparaison possible.</b> Il faut au moins 5 paris réglés dans 2 niveaux différents. ${Object.values(G).sort((a,b)=>a.k-b.k).map(g=>`${S[g.k]} : ${g.n}`).join(' · ')}.`;
+  const lo=L[0],hi=L[L.length-1],d=(hi.roi-lo.roi)*100,out=[],sure=Math.min(lo.n,hi.n)>=30,T=sure?'':'<b>Tendance à confirmer :</b> ';
+  if(d>=10)out.push(sure?`<b>Ta confiance a du flair.</b> Tes paris ${S[hi.k]} rapportent mieux que tes ${S[lo.k]} : ROI ${P(hi.roi)} contre ${P(lo.roi)}. Quand tu te sens sûr, tu repères de meilleurs paris : tu peux miser un peu plus sur tes ${S[hi.k]}.`:`${T}tes paris ${S[hi.k]} rapportent mieux que tes ${S[lo.k]} (ROI ${P(hi.roi)} contre ${P(lo.roi)}). Si ça se maintient, ta confiance aurait du flair.`);
+  else if(d<=-10)out.push(sure?`<b>Tes paris les moins sûrs rapportent plus.</b> ROI ${P(lo.roi)} pour tes ${S[lo.k]} contre ${P(hi.roi)} pour tes ${S[hi.k]}. Ce qui te rend confiant (équipe préférée, favori « évident », série en cours) ne correspond pas à ce qui fait un bon pari : c'est sur tes ${S[hi.k]} qu'il faut être prudent.`:`${T}tes paris ${S[lo.k]} rapportent mieux que tes ${S[hi.k]} (ROI ${P(lo.roi)} contre ${P(hi.roi)}). Si ça se maintient, ce qui te rend confiant ne correspondrait pas à ce qui fait un bon pari.`);
+  else out.push(`${sure?'<b>Pas de vraie différence entre tes niveaux.</b> ':T}ROI ${P(lo.roi)} pour tes ${S[lo.k]}, ${P(hi.roi)} pour tes ${S[hi.k]}. ${sure?'Ta confiance ne t\'aide pas à choisir tes paris : garde des mises égales.':'Pour l\'instant, pas de différence nette entre tes niveaux.'}`);
+  const topW=L.reduce((a,b)=>b.wr>a.wr?b:a),topR=L.reduce((a,b)=>b.roi>a.roi?b:a);
+  if(topW!==topR&&topW.wr-topR.wr>=0.1)out.push(`Tes ${S[topW.k]} gagnent le plus souvent (${Math.round(topW.wr*100)} %), mais à une cote moyenne de ${F(topW.ao)} contre ${F(topR.ao)} pour tes ${S[topR.k]} : gagner souvent ne veut pas dire rapporter plus. C'est le ROI qui compte.`);
+  if(!sure)out.push(`<span class="mut">${Math.min(lo.n,hi.n)} paris seulement dans le plus petit des niveaux comparés. Avant 30 paris par niveau, la chance peut encore expliquer l'écart : n'en tire pas de conclusion pour l'instant.</span>`);
+  return out.join('<br><br>')}
 function renderStats(){
   const bs=bets().filter(b=>inPer(b.date)),ts=txs().filter(t=>inPer(t.date)),r=compute(bs,ts);
   $('#sEq').innerHTML=eqHTML(r);renderClv(bs);
@@ -883,6 +912,8 @@ function renderStats(){
     sb.innerHTML=`<div class="best"><span class="lbl">Ta meilleure sorte de pari</span><b class="bname">${esc(top.k)}</b><span class="num bval ${cls(top.net)}">${esc(smoney(top.net))}</span><small>${top.n} pari${top.n>1?'s':''} · ${pct0(top.w/top.n)} gagnés · ROI ${esc(pct(top.net/top.st))}</small></div>`+
     (types.length>1?`<div class="best low"><span class="lbl">Celle qui te coûte le plus</span><b class="bname">${esc(low.k)}</b><span class="num bval ${cls(low.net)}">${esc(smoney(low.net))}</span><small>${low.n} pari${low.n>1?'s':''} · ${pct0(low.w/low.n)} gagnés · ROI ${esc(pct(low.net/low.st))}</small></div>`:'')}
   $('#sOdds').innerHTML=brk(groups(bs,b=>oddsB(+b.odds)).sort((a,b)=>OB.indexOf(a.k)-OB.indexOf(b.k)));
+  {const done=bs.filter(b=>b.status!=='pending'&&b.status!=='void'),wc=done.filter(b=>+b.conf>0),CK=['★★★ Très confiant','★★ Confiant','★ Peu confiant'];
+   $('#sConf').innerHTML=wc.length?`<p class="note" style="margin-top:10px">${wc.length} de tes ${done.length} paris réglés ont un niveau de confiance.</p>`+brk(groups(wc,b=>CK[3-(+b.conf)]).sort((a,b)=>CK.indexOf(a.k)-CK.indexOf(b.k)))+`<div class="edge" style="margin-top:12px">${confMsg(wc)}</div>`:'<p class="note" style="margin-top:10px">Touche les étoiles sur tes billets de paris en cours (Accueil) pour noter ta confiance. Une fois réglés, tu verras ici si tes paris les plus « sûrs » rapportent vraiment plus.</p>'}
 }
 function renderLists(){
   const bs=bets(),ts=txs();
@@ -902,7 +933,10 @@ function show(){
 }
 
 /* ---------- formulaires ---------- */
-let editId=null,curSt='pending',curTx='dep',curSide='';
+let editId=null,curSt='pending',curTx='dep',curSide='',curConf=0;
+const CONFL=['','Peu confiant','Confiant','Très confiant'];
+document.addEventListener('click',e=>{const f=e.target.closest('[data-fcf]');if(f){const n=+f.dataset.fcf;setConf(curConf===n?0:n)}});
+function setConf(n){curConf=n;$$('#fConf button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.fcf<=n&&n>0))}
 const fb=$('#fBet'),ft=$('#fTx');
 {const o='<option value="">—</option>'+Object.keys(TEAMS).sort().map(k=>`<option value="${k}">${k} · ${esc(TEAMS[k])}</option>`).join('');fb.elements.away.innerHTML=o;fb.elements.home.innerHTML=o;
  fb.elements.mkt.innerHTML=MKDEF.map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}
@@ -924,7 +958,7 @@ function openBet(id){
   E.pick.value=b?(b.mkt?b.pick||'':[b.evt,b.pick].filter(Boolean).join(' — ')):'';E.live.checked=!!b?.live;
   setSide(b?.side||'');sideLabels();
   E.odds.value=b?fodds(b.odds).replace('−','-'):'';E.stake.value=b?String(b.stake).replace('.',','):'';E.ret.value=b?.ret!=null&&b?.ret!==''?String(b.ret).replace('.',','):'';
-  E.close.value=b&&+b.close>1?fodds(b.close).replace('−','-'):'';$('#lClose').hidden=!!b?.live;
+  setConf(+b?.conf||0);E.close.value=b&&+b.close>1?fodds(b.close).replace('−','-'):'';$('#lClose').hidden=!!b?.live;
   E.oth.value=b&&Array.isArray(b.oth)?b.oth.map(x=>String(+x.toFixed(2)).replace('.',',')).join(' ; '):'';
   E.date.value=b?.date||today();E.book.value=b?b.book||'':lastB?.book||'Mise-o-jeu+';E.note.value=b?.note||'';
   $('#betDup').hidden=!b;
@@ -952,7 +986,7 @@ fb.addEventListener('submit',e=>{
   if(NEEDSIDE.includes(E.mkt.value)&&!['home','away'].includes(curSide)){c.className='calc err';c.textContent='Choisis l\'équipe sur laquelle tu paries.';return}
   if((curSide==='home'&&!E.home.value)||(curSide==='away'&&!E.away.value)){c.className='calc err';c.textContent='Choisis l\'équipe '+(curSide==='home'?'à domicile':'visiteuse')+' du match.';return}
   const old=editId?items.get(editId):null;
-  const b={id:old?old.id:uid('b'),kind:'bet',ts:old?.ts||Date.now(),sport:'LNH',home:E.home.value,away:E.away.value,mkt:E.mkt.value,side:curSide||'none',pick:E.pick.value.trim(),evt:'',btype:E.mkt.value==='other'&&old&&old.btype?old.btype:'',live:E.live.checked,close:(()=>{const c=parseOdds(E.close.value);return!E.live.checked&&c>1?+c.toFixed(4):null})(),oth:parseOth(E.oth.value).map(x=>+x.toFixed(4)),odds:+o.toFixed(4),stake:+s.toFixed(2),status:curSt,ret:curSt==='cash'?(+num(E.ret.value).toFixed(2)||0):null,date:E.date.value||today(),book:E.book.value.trim(),note:E.note.value.trim()};
+  const b={id:old?old.id:uid('b'),kind:'bet',ts:old?.ts||Date.now(),sport:'LNH',home:E.home.value,away:E.away.value,mkt:E.mkt.value,side:curSide||'none',pick:E.pick.value.trim(),evt:'',btype:E.mkt.value==='other'&&old&&old.btype?old.btype:'',live:E.live.checked,conf:curConf||null,close:(()=>{const c=parseOdds(E.close.value);return!E.live.checked&&c>1?+c.toFixed(4):null})(),oth:parseOth(E.oth.value).map(x=>+x.toFixed(4)),odds:+o.toFixed(4),stake:+s.toFixed(2),status:curSt,ret:curSt==='cash'?(+num(E.ret.value).toFixed(2)||0):null,date:E.date.value||today(),book:E.book.value.trim(),note:E.note.value.trim()};
   closeSheet();if(b.status==='won'&&(!old||old.status!=='won'))celebrate(b);save(b);toast(old?'Pari modifié':'Pari ajouté');
 });
 function openTx(id,type){
@@ -1440,7 +1474,7 @@ $('#impList').addEventListener('change',updImpBtn);
 $('#fImp').addEventListener('submit',e=>{e.preventDefault();
   const pick=$$('#impList input:checked').map(x=>impPlan[+x.dataset.i]).filter(Boolean);
   if(!pick.length)return;
-  for(const p of pick){const old=items.get(p.b.id);items.set(p.b.id,old&&+old.close>1?{...p.b,close:old.close}:p.b)}
+  for(const p of pick){const old=items.get(p.b.id);let nb=old&&+old.close>1?{...p.b,close:old.close}:p.b;if(old&&old.conf&&!nb.conf)nb={...nb,conf:old.conf};items.set(p.b.id,nb)}
   persistLocal();closeSheet();render();
   const n=pick.filter(p=>p.act!=='upd').length,u=pick.length-n;
   toast([n?n+' pari'+(n>1?'s':'')+' importé'+(n>1?'s':''):'',u?u+' mis à jour':''].filter(Boolean).join(' · '));
@@ -1658,7 +1692,8 @@ function saveClose(id){const b=items.get(id),inp=$('#clIn');if(!b||!inp)return;c
   if(!v){closeEd=null;save({...b,close:null});toast('Cote finale retirée');return}
   const c=parseOdds(v);if(!(c>1)){toast('Cote invalide');inp.focus();return}
   closeEd=null;save({...b,close:+c.toFixed(4)});const d=b.odds/c-1;toast('Cote finale notée · CLV '+pct(d))}
-$('#dPend').addEventListener('click',e=>{const t=e.target.closest('[data-cl]');if(!t)return;e.stopPropagation();const a=t.dataset.cl;
+$('#dPend').addEventListener('click',e=>{const sc=e.target.closest('[data-cf]');if(sc){e.stopPropagation();const b=items.get(sc.dataset.id);if(b){const n=+sc.dataset.cf;save({...b,conf:(+b.conf===n?0:n)||null})}return}
+  const t=e.target.closest('[data-cl]');if(!t)return;e.stopPropagation();const a=t.dataset.cl;
   if(a==='edit'){closeEd=t.dataset.id;renderDash();setTimeout(()=>{const i=$('#clIn');if(i){i.focus();i.select()}},30);return}
   if(a==='x'){closeEd=null;renderDash();return}
   if(a==='ok')saveClose(t.dataset.id)});
