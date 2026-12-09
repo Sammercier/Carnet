@@ -228,7 +228,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 31 (9 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 32 (9 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -432,6 +432,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .calc{background:var(--soft);padding:10px 12px;border-radius:8px;font-size:15px;margin:2px 0 14px}
 .calc.err{color:var(--neg);font-weight:700}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.fhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.fhead h3{margin-bottom:0}
+.fcancel{flex:none;min-height:38px;padding:0 14px;font-size:15px}
 .acts .del{margin-right:auto;color:var(--neg);font-weight:700;min-height:44px;padding:0 6px}
 .toast{display:flex;align-items:center;position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--blueb);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;z-index:20;width:max-content;max-width:calc(100vw - 24px);justify-content:center}
 .toast[hidden]{display:none!important}
@@ -448,7 +450,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 <div class="sheet" id="sheet" hidden>
  <div class="panel" role="dialog" aria-modal="true">
   <form id="fBet" hidden>
-    <h3 id="fBetT">Nouveau pari</h3>
+    <div class="fhead"><h3 id="fBetT">Nouveau pari</h3><button type="button" class="b fcancel" data-close>Annuler</button></div>
     <div class="seg" id="segSt"><button type="button" data-s="pending">En cours</button><button type="button" data-s="won">Gagné</button><button type="button" data-s="lost">Perdu</button><button type="button" data-s="void">Remboursé</button><button type="button" data-s="cash">Cash-out</button></div>
     <div class="match">
       <label class="field">Visiteur<select name="away"></select></label><span class="at">@</span>
@@ -472,7 +474,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <label class="field">Cote de l'autre issue <span style="font-weight:400;color:var(--mut)">(facultatif, pour la marge)</span><input name="oth" inputmode="text" autocomplete="off" placeholder="ex. 1,91"></label>
     <p class="calc" id="betCalc"></p>
     <div class="warn" id="betWarn" hidden></div>
-    <div class="acts"><button type="button" class="del" id="betDel">Supprimer</button><button type="button" class="b" id="betDup" hidden>Dupliquer</button><button type="button" class="b" data-close>Annuler</button><button class="b pri">Enregistrer</button></div>
+    <div class="acts"><button type="button" class="del" id="betDel">Supprimer</button><button type="button" class="b" id="betDup" hidden>Dupliquer</button><button class="b pri">Enregistrer</button></div>
   </form>
   <form id="fTx" hidden>
     <h3 id="fTxT">Transaction</h3>
