@@ -221,7 +221,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 19 (8 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 22 (8 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -249,8 +249,26 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .arow.abig b{font-size:30px;font-stretch:72%}
 .b:disabled{opacity:.45}
 .track.one::after{display:none}.track i.m{left:0;background:var(--red)}
-#v-games{background:var(--soft);margin:0 calc(-1 * max(18px,env(safe-area-inset-left)));padding:2px max(18px,env(safe-area-inset-left)) 24px}
-#v-games .stitle{border-top:0;margin-top:22px}
+.more{background:var(--soft);margin:0 calc(-1 * max(18px,env(safe-area-inset-left)));padding:2px max(18px,env(safe-area-inset-left)) 24px}
+.more .stitle{border-top:0;margin-top:22px}
+.more .back+.stitle{margin-top:6px}
+.back{display:inline-flex;align-items:center;gap:2px;margin:14px 0 0 -6px;min-height:40px;padding:0 10px 0 4px;font-size:15px;font-weight:700;color:var(--blue)}
+.back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tiles{display:grid;gap:12px;margin-top:6px}
+.tile{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--blueb);border-radius:12px;box-shadow:0 2px 10px rgb(10 14 40/.06)}
+.tic{flex:none;width:46px;height:46px;border-radius:12px;background:var(--blueb);color:#fff;display:grid;place-items:center}
+.tic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ttx{flex:1;display:flex;flex-direction:column;gap:2px}
+.ttx b{font-size:17px;font-weight:800;color:var(--ink)}
+.ttx small{font-size:14px;color:var(--mut)}
+.tch{flex:none;width:20px;height:20px;fill:none;stroke:var(--mut);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tile{box-shadow:none;border-left-color:var(--blue)}}:root[data-theme=dark] .tile{box-shadow:none;border-left-color:var(--blue)}
+.bgh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bgpill{flex:none;min-height:34px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:700;color:var(--ink);font-stretch:100%}
+.bgstep{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:15px;font-stretch:100%}
+.bgstep b{min-width:28px;text-align:center;font-variant-numeric:tabular-nums}
+.bgstep button{min-width:34px;min-height:34px;padding:0 8px;border-radius:999px;border:1.5px solid var(--line);font-size:16px;font-weight:700;color:var(--ink)}
+.bgstep button[data-bgc=ok]{background:var(--blueb);border-color:var(--blueb);color:#fff;font-size:13px}
 .bgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .bgc{aspect-ratio:1;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-size:11px;line-height:1.15;font-weight:600;padding:3px;display:flex;align-items:center;justify-content:center;text-align:center;-webkit-hyphens:auto;hyphens:auto;overflow:hidden;overflow-wrap:break-word;transition:background .15s,color .15s}
 .bgc.on{background:var(--blueb);border-color:var(--blueb);color:#fff}
@@ -264,6 +282,12 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .simm b{min-width:46px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
 .simcv{display:block;width:100%;height:230px;margin-top:14px}
 .simcv[hidden]{display:none}
+.simal{display:block;width:100%;height:96px;margin-top:14px}.simal[hidden],.simleg[hidden]{display:none}
+.simleg{display:flex;flex-wrap:wrap;gap:2px 4px;margin:6px 0 0 -9px;font-size:12px;color:var(--mut)}
+.simleg button{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;border:1.5px solid transparent;font-size:12px;color:var(--mut)}
+.simleg button[aria-pressed=true]{border-color:var(--blue);color:var(--ink);font-weight:700}
+.simleg .sw{display:inline-block;width:16px;height:10px;border-radius:2px;background:var(--blue)}
+.simleg .s1{opacity:.45}.simleg .s2{opacity:.18}.simleg .s3{height:3px;background:var(--ink);border-radius:2px}
 .simlead{margin:14px 0 8px;font-size:16px}
 .simk{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink)}
 .simk div{padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
@@ -310,17 +334,31 @@ button{cursor:pointer;border:0;background:none;padding:0}
 </div>
   <div class="scat"><h2>Par tranche de cote</h2><div class="brk" id="sOdds"></div></div>
 </section>
-<section class="view" id="v-games" hidden>
-  <h2 class="stitle">Jeux</h2>
-  <div class="scat"><h2>Bingo de match</h2><p class="note" id="bgInfo"></p><div class="bgrid" id="bgGrid"></div><div class="btns" style="margin-top:12px"><button class="b" id="bgNew">Nouvelle carte</button></div></div>
-  <div class="scat"><h2>Simulateur de chance</h2><p class="note">Plein de « toi » font chacun la même série de paris. Seule la chance change.</p>
+<section class="view more" id="v-more" hidden>
+  <h2 class="stitle">Plus</h2>
+  <div class="tiles">
+    <button class="tile" data-view="simulateur"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg></span><span class="ttx"><b>Simulateur de chance</b><small>L'effet de la chance sur tes paris</small></span><svg class="tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="tile" data-view="bingo"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg></span><span class="ttx"><b>Bingo de match</b><small id="tileBg">À jouer pendant un match</small></span><svg class="tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</section>
+<section class="view more" id="v-sim" hidden>
+  <button class="back" data-view="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Plus</button>
+  <h2 class="stitle">Simulateur de chance</h2>
+  <div class="scat"><p class="note">Plein de « toi » font chacun la même série de paris. Seule la chance change.</p>
     <div class="chips" id="simSc"><button data-sc="none" aria-pressed="true">Sans avantage</button><button data-sc="now" aria-pressed="false">Ton rythme</button><button data-sc="edge" aria-pressed="false">Avantage +3 %</button></div>
     <label class="simm" id="simMRow"><span>Marge de Mise-o-jeu</span><input type="range" id="simM" min="0" max="15" step="0.5" value="7"><b id="simMv">7 %</b></label>
     <div class="chips" id="simN" style="margin-top:8px"><button data-sn="100" aria-pressed="false">100 paris</button><button data-sn="250" aria-pressed="true">250 paris</button><button data-sn="500" aria-pressed="false">500 paris</button></div>
     <canvas id="simCv" class="simcv" aria-label="Courbes de bankroll simulées"></canvas>
+    <div class="simleg" id="simLeg"><button data-hl="q50" aria-pressed="false"><i class="sw s1"></i>La moitié du milieu</button><button data-hl="q80" aria-pressed="false"><i class="sw s2"></i>8 « toi » sur 10</button><button data-hl="med" aria-pressed="false"><i class="sw s3"></i>Le « toi » du milieu</button></div>
+    <canvas id="simAl" class="simal" aria-label="Part des « toi » non ruinés"></canvas>
     <div id="simOut"></div>
     <div class="btns" style="margin-top:12px"><button class="b pri" id="simGo">Relancer</button></div>
   </div>
+</section>
+<section class="view more" id="v-bingo" hidden>
+  <button class="back" data-view="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Plus</button>
+  <h2 class="stitle bgh">Bingo de match<span id="bgCnt"></span></h2>
+  <div class="scat"><p class="note" id="bgInfo"></p><div class="bgrid" id="bgGrid"></div><div class="btns" style="margin-top:12px"><button class="b" id="bgNew">Nouvelle carte</button></div></div>
 </section>
 </div>
 
@@ -372,7 +410,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <button data-view="paris"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Paris</button>
   <button data-view="banque"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3zM3 11h18"/><circle cx="16" cy="15" r="1.5"/></svg>Banque</button>
   <button data-view="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
-  <button data-view="jeux"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg>Jeux</button>
+  <button data-view="plus"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>Plus</button>
 </nav>
 
 <div class="sheet" id="sheet" hidden>
@@ -722,13 +760,13 @@ function renderLists(){
 function render(){renderDash();renderBets();renderBank();renderStats();renderLists()}
 
 /* ---------- navigation ---------- */
-const VIEWS={accueil:'v-dash',paris:'v-bets',banque:'v-bank',stats:'v-stats',jeux:'v-games'};
+const VIEWS={accueil:'v-dash',paris:'v-bets',banque:'v-bank',stats:'v-stats',plus:'v-more',simulateur:'v-sim',bingo:'v-bingo'},NAVOF={simulateur:'plus',bingo:'plus'};
 function show(){
   const h=location.hash.slice(1),v=VIEWS[h]?h:'accueil';
   for(const[k,id]of Object.entries(VIEWS))document.getElementById(id).hidden=k!==v;
-  $$('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v?'page':'false'));
+  const nv=NAVOF[v]||v;$$('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===nv?'page':'false'));
   window.scrollTo(0,0);
-  if(v==='jeux')renderGames();
+  if(v==='bingo')renderBingo();if(v==='simulateur')runSim();if(v==='plus')renderTiles();
 }
 
 /* ---------- formulaires ---------- */
@@ -943,14 +981,18 @@ function celebrate(b){const p=profit({...b,status:'won'});goalShow(smoney(p),[be
 /* ---------- onglet Jeux : bingo de match ---------- */
 const BINGO_EV=['But en avantage numérique','But en désavantage','Bagarre','But dans un filet désert','Tir sur le poteau','Échappée','Arrêt spectaculaire','Reprise vidéo','Bâton élevé (4 min)','Défi pour hors-jeu','Gardien retiré','But en prolongation','Tirs de barrage','Tour du chapeau','2 buts en moins d\'1 min','But d\'un défenseur','But dans la 1re minute','But dévié chanceux','Bâton brisé','Joueur qui perd son casque','Mêlée après le sifflet','Rondelle dans les gradins','Inconduite de 10 min','But sur un rebond','Baie vitrée qui tremble','Tir de pénalité','Avantage à 5 contre 3','Changement de gardien','Rondelle sur l\'arbitre','Temps d\'arrêt demandé','But entre les jambières','Grosse mise en échec','But en dernière minute','Dégagement refusé','Rondelle hors patinoire','Gardien joue derrière son filet'];
 const BKEY='carnet-paris-bingo';
-let bingo=null,bingoArm=false,bingoArmT=0;
+let bingo=null,bingoArm=false,bingoArmT=0,bingoN=0,bgEdit=false,bgEditT=0;
+try{bingoN=Math.max(0,parseInt(localStorage.getItem('carnet-paris-bingo-n'))||0)}catch(e){}
+function saveBingoN(){try{localStorage.setItem('carnet-paris-bingo-n',String(bingoN))}catch(e){}}
+function renderBgCnt(){const c=$('#bgCnt');c.innerHTML=bgEdit?`<span class="bgstep"><button data-bgc="-1" aria-label="Enlever un bingo">−</button><b>${bingoN}</b><button data-bgc="1" aria-label="Ajouter un bingo">+</button><button data-bgc="ok">OK</button></span>`:`<button class="bgpill" data-bgc="edit" aria-label="${bingoN} bingo${bingoN>1?'s':''}, toucher pour ajuster">${bingoN} bingo${bingoN>1?'s':''}</button>`}
+function bgEditTimer(){clearTimeout(bgEditT);bgEditT=setTimeout(()=>{bgEdit=false;renderBgCnt()},6000)}
 function newBingo(){const a=BINGO_EV.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   const cells=a.slice(0,24);cells.splice(12,0,'');bingo={cells,mk:cells.map((_,i)=>i===12),lines:0};saveBingo()}
 function saveBingo(){try{localStorage.setItem(BKEY,JSON.stringify(bingo))}catch(e){}}
 function loadBingo(){try{const b=JSON.parse(localStorage.getItem(BKEY)||'null');if(b&&Array.isArray(b.cells)&&b.cells.length===25)bingo=b}catch(e){}if(!bingo)newBingo()}
 const BLINES=(()=>{const L=[];for(let i=0;i<5;i++){L.push([0,1,2,3,4].map(k=>i*5+k));L.push([0,1,2,3,4].map(k=>k*5+i))}L.push([0,6,12,18,24],[4,8,12,16,20]);return L})();
 const bingoWin=()=>BLINES.filter(l=>l.every(i=>bingo.mk[i]));
-function renderBingo(){if(!bingo)loadBingo();const win=new Set(bingoWin().flat()),n=bingoWin().length;
+function renderBingo(){if(!bingo)loadBingo();renderBgCnt();const win=new Set(bingoWin().flat()),n=bingoWin().length;
   $('#bgGrid').innerHTML=bingo.cells.map((c,i)=>i===12?`<button class="bgc free on${win.has(12)?' win':''}" data-bg="12" aria-label="Case gratuite" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="10" rx="8" ry="3.4"/><path d="M4 10v4c0 1.9 3.6 3.4 8 3.4s8-1.5 8-3.4v-4"/></svg><span>Gratuit</span></button>`
     :`<button class="bgc${bingo.mk[i]?' on':''}${win.has(i)?' win':''}" data-bg="${i}" aria-pressed="${bingo.mk[i]}">${esc(c)}</button>`).join('');
   $('#bgInfo').textContent=n?(n+(n>1?' lignes complètes':' ligne complète')):'Touche une case quand ça arrive pendant le match. Une ligne complète, c\'est le BINGO.';
@@ -963,18 +1005,22 @@ function goalShow(big,sub){
   beacon();
   goalT=setTimeout(()=>{g.hidden=true},6500);
 }
-$('#v-games').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+function gamesClick(e){const t=e.target.closest('button');if(!t)return;
   if(t.dataset.bg!==undefined){const i=+t.dataset.bg;if(i===12)return;const before=bingoWin().length;bingo.mk[i]=!bingo.mk[i];saveBingo();renderBingo();
-    const after=bingoWin().length;if(after>before){goalShow('BINGO!',after>1?after+' lignes complètes':'Ligne complète')}return}
+    const after=bingoWin().length;if(after>before){bingoN+=after-before;saveBingoN();renderBgCnt();goalShow('BINGO!',after>1?after+' lignes complètes':'Ligne complète')}return}
+  if(t.dataset.bgc){const a=t.dataset.bgc;if(a==='edit'){bgEdit=true}else if(a==='ok'){bgEdit=false}else{bingoN=Math.max(0,bingoN+(+a));saveBingoN()}renderBgCnt();if(bgEdit)bgEditTimer();else clearTimeout(bgEditT);return}
   if(t.id==='bgNew'){if(!bingo.mk.some((m,i)=>m&&i!==12)||bingoArm){bingoArm=false;clearTimeout(bingoArmT);newBingo();renderBingo();toast('Nouvelle carte de bingo')}
     else{bingoArm=true;renderBingo();clearTimeout(bingoArmT);bingoArmT=setTimeout(()=>{bingoArm=false;renderBingo()},5000)}return}
+  if(t.dataset.hl){simHl=simHl===t.dataset.hl?null:t.dataset.hl;$$('#simLeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hl===simHl)));drawSim();return}
   if(t.dataset.sc){simSc=t.dataset.sc;$$('#simSc button').forEach(b=>b.setAttribute('aria-pressed',b===t));runSim();return}
   if(t.dataset.sn){simN=+t.dataset.sn;$$('#simN button').forEach(b=>b.setAttribute('aria-pressed',b===t));runSim();return}
   if(t.id==='simGo'){runSim();return}
-});
+}
+$('#v-sim').addEventListener('click',gamesClick);$('#v-bingo').addEventListener('click',gamesClick);
+function renderTiles(){const el=$('#tileBg');if(el)el.textContent=bingoN?bingoN+' bingo'+(bingoN>1?'s':'')+' jusqu\'ici':'À jouer pendant un match'}
 
 /* ---------- onglet Jeux : simulateur de chance ---------- */
-let simSc='none',simN=250,simRes=null,MARGE=.07;
+let simHl=null,simSc='none',simN=250,simRes=null,MARGE=.07;
 try{const m=parseFloat(localStorage.getItem('carnet-paris-marge'));if(m>=0&&m<=15)MARGE=m/100}catch(e){}
 const fmtM=v=>String(Math.round(v*1000)/10).replace('.',',')+' %';
 function syncM(){$('#simM').value=String(MARGE*100);$('#simMv').textContent=fmtM(MARGE);$('#simMRow').hidden=simSc!=='none'}
@@ -996,33 +1042,49 @@ function runSim(){
     if(bk<=0.01)bust++;paths.push(p);ends.push(bk);dds.push(dd);streaks.push(mx)}
   const per100=v=>Math.round(v*100/RUNS);
   const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(s.length/2)]},pc=(a,q)=>{const s=a.slice().sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(s.length*q))]};
-  const medPath=new Float32Array(N+1);for(let i=0;i<=N;i++)medPath[i]=med(paths.map(p=>p[i]));
-  simRes={paths:paths.slice(0,DRAW),medPath,start,N};drawSim();
-  const win=ends.filter(v=>v>start).length,eLow=pc(ends,.1),eHigh=pc(ends,.9),mEnd=med(ends);
+  const qs=[.1,.25,.5,.75,.9],Q=qs.map(()=>new Float32Array(N+1)),alive=new Float32Array(N+1),col=new Float64Array(RUNS);
+  for(let i=0;i<=N;i++){let a=0;for(let k=0;k<RUNS;k++){const v=paths[k][i];col[k]=v;if(v>0.01)a++}col.sort();qs.forEach((q,j)=>{Q[j][i]=col[Math.min(RUNS-1,Math.floor(RUNS*q))]});alive[i]=a/RUNS}
+  simRes={paths:paths.slice(0,DRAW),Q,alive,start,N};drawSim();
+  const win=ends.filter(v=>v>start).length,eLow=pc(ends,.1),eHigh=pc(ends,.9),surv=ends.filter(v=>v>0.01),mEnd=surv.length?med(surv):0;
   const scTxt=simSc==='none'?`Mise-o-jeu garde en moyenne ${fmtM(MARGE)} de chaque dollar misé`:simSc==='edge'?'tu as un petit avantage de 3 % sur les cotes':`tu continues au rythme de tes résultats réels (ROI de ${pct(roi)}), ce qui reste très incertain avec ${pool.length} paris`;
   el.innerHTML=`<p class="simlead">Après <b>${N} paris</b>, <b>${per100(win)} « toi » sur 100</b> sont gagnants.</p>
-    <div class="simk"><div><span>Bankroll du milieu</span><b class="num ${cls(mEnd-start)}">${esc(money(mEnd))}</b></div><div><span>Départ</span><b class="num">${esc(money(start))}</b></div>
+    <div class="simk"><div><span>Bankroll du milieu (non ruinés)</span><b class="num ${cls(mEnd-start)}">${surv.length?esc(money(mEnd)):'—'}</b></div><div><span>Départ</span><b class="num">${esc(money(start))}</b></div>
     <div><span>1 fois sur 10, pire que</span><b class="num ${cls(eLow-start)}">${esc(money(eLow))}</b></div><div><span>1 fois sur 10, mieux que</span><b class="num ${cls(eHigh-start)}">${esc(money(eHigh))}</b></div>
     <div><span>Pire baisse typique</span><b class="num">−${Math.round(med(dds)*100)} %</b></div><div><span>Plus longue série de défaites typique</span><b class="num">${med(streaks)}</b></div></div>
     ${per100(bust)?`<p class="note neg">${per100(bust)} sur 100 ont vidé leur bankroll.</p>`:''}
     <p class="note">Chaque « toi » reprend au hasard la cote et la mise de tes ${pool.length} vrais paris réglés, en supposant que ${scTxt}. Les chiffres viennent de 1 000 simulations (100 sont dessinées). Le simulateur montre l'effet de la chance. Il ne prédit pas l'avenir.</p>`;
 }
-function drawSim(){const cv=$('#simCv');if(!simRes){cv.hidden=true;return}cv.hidden=false;
-  const W=cv.clientWidth||cv.parentNode.clientWidth,H=230,dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';
-  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
-  const{paths,medPath,start,N}=simRes;let lo=Infinity,hi=-Infinity;for(const p of paths)for(const v of p){if(v<lo)lo=v;if(v>hi)hi=v}
-  lo=Math.min(lo,start);hi=Math.max(hi,start);const pad=(hi-lo)*.06||1;lo=Math.max(0,lo-pad);hi+=pad;
-  const L=48,R=8,T=8,B=22,X=i=>L+(W-L-R)*i/N,Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
-  const cPos=cssCol('--pos'),cNeg=cssCol('--neg'),cMut=cssCol('--mut'),cInk=cssCol('--ink'),cLine=cssCol('--line');
-  x.font='11px Archivo,system-ui,sans-serif';x.fillStyle=cMut;x.textAlign='right';x.textBaseline='middle';
-  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);x.strokeStyle=cLine;x.lineWidth=1;x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.fillText(HIDE?'•••':Math.round(v)+' $',L-6,y)}
-  x.textAlign='center';x.textBaseline='top';x.fillText('0',X(0),H-B+6);x.fillText(String(N)+' paris',X(N)-24,H-B+6);x.fillText(String(Math.round(N/2)),X(N/2),H-B+6);
-  x.lineWidth=1;x.globalAlpha=.22;
-  for(const p of paths){x.strokeStyle=p[N]>start?cPos:cNeg;x.beginPath();for(let i=0;i<=N;i++){const y=Y(p[i]);i?x.lineTo(X(i),y):x.moveTo(X(i),y)}x.stroke()}
-  x.globalAlpha=1;x.setLineDash([5,4]);x.strokeStyle=cMut;x.beginPath();x.moveTo(L,Y(start));x.lineTo(W-R,Y(start));x.stroke();x.setLineDash([]);
-  x.strokeStyle=cInk;x.lineWidth=2.5;x.beginPath();for(let i=0;i<=N;i++){const y=Y(medPath[i]);i?x.lineTo(X(i),y):x.moveTo(X(i),y)}x.stroke();
+function drawSim(){const cv=$('#simCv'),ca=$('#simAl'),lg=$('#simLeg');if(!simRes){cv.hidden=true;ca.hidden=true;lg.hidden=true;return}cv.hidden=false;ca.hidden=false;lg.hidden=false;
+  const W=cv.clientWidth||cv.parentNode.clientWidth,dpr=Math.min(2,devicePixelRatio||1);
+  const{paths,Q,alive,start,N}=simRes,cPos=cssCol('--pos'),cNeg=cssCol('--neg'),cMut=cssCol('--mut'),cInk=cssCol('--ink'),cLine=cssCol('--line'),cBlue=cssCol('--blue');
+  /* graphique principal : bandes + courbes fines + milieu */
+  {const H=230;cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+    let hi=start;for(let i=0;i<=N;i++)if(Q[4][i]>hi)hi=Q[4][i];hi*=1.15;const lo=0;
+    const L=48,R=8,T=8,B=22,X=i=>L+(W-L-R)*i/N,Y=v=>T+(H-T-B)*(1-(Math.min(v,hi)-lo)/(hi-lo));
+    x.font='11px Archivo,system-ui,sans-serif';x.fillStyle=cMut;x.textAlign='right';x.textBaseline='middle';
+    for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);x.strokeStyle=cLine;x.lineWidth=1;x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.fillText(HIDE?'•••':Math.round(v)+' $',L-6,y)}
+    x.textAlign='center';x.textBaseline='top';x.fillText('0',X(0),H-B+6);x.fillText(String(Math.round(N/2)),X(N/2),H-B+6);x.fillText(String(N)+' paris',X(N)-24,H-B+6);
+    x.save();x.beginPath();x.rect(L,T,W-L-R,H-T-B);x.clip();
+    const hl=simHl;x.lineWidth=1;x.globalAlpha=hl?.04:.1;
+    for(const p of paths){x.strokeStyle=p[N]>start?cPos:cNeg;x.beginPath();for(let i=0;i<=N;i++){const y=Y(p[i]);i?x.lineTo(X(i),y):x.moveTo(X(i),y)}x.stroke()}
+    const band=(a,b,al)=>{x.globalAlpha=al;x.fillStyle=cBlue;x.beginPath();for(let i=0;i<=N;i++){const y=Y(a[i]);i?x.lineTo(X(i),y):x.moveTo(X(i),y)}for(let i=N;i>=0;i--)x.lineTo(X(i),Y(b[i]));x.closePath();x.fill()};
+    band(Q[0],Q[4],hl==='q80'?.42:hl?.06:.16);band(Q[1],Q[3],hl==='q50'?.6:hl?.08:.3);
+    const edge=(a,b)=>{x.globalAlpha=1;x.strokeStyle=cBlue;x.lineWidth=1.5;for(const arr of[a,b]){x.beginPath();for(let i=0;i<=N;i++){const y=Y(arr[i]);i?x.lineTo(X(i),y):x.moveTo(X(i),y)}x.stroke()}};
+    if(hl==='q80')edge(Q[0],Q[4]);if(hl==='q50')edge(Q[1],Q[3]);
+    x.globalAlpha=1;x.setLineDash([5,4]);x.strokeStyle=cMut;x.lineWidth=1;x.beginPath();x.moveTo(L,Y(start));x.lineTo(W-R,Y(start));x.stroke();x.setLineDash([]);
+    x.globalAlpha=hl&&hl!=='med'?.3:1;x.strokeStyle=cInk;x.lineWidth=hl==='med'?4.5:2.5;x.beginPath();for(let i=0;i<=N;i++){const y=Y(Q[2][i]);i?x.lineTo(X(i),y):x.moveTo(X(i),y)}x.stroke();x.restore()}
+  /* petit graphique : part des « toi » encore en vie */
+  {const H=96;ca.width=W*dpr;ca.height=H*dpr;ca.style.height=H+'px';const x=ca.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+    const L=48,R=8,T=18,B=18,X=i=>L+(W-L-R)*i/N,Y=v=>T+(H-T-B)*(1-v);
+    x.font='600 12px Archivo,system-ui,sans-serif';x.fillStyle=cInk;x.textAlign='left';x.textBaseline='top';x.fillText('Non ruinés',0,0);
+    x.font='11px Archivo,system-ui,sans-serif';x.fillStyle=cMut;x.textAlign='right';x.textBaseline='middle';
+    for(const v of[0,.5,1]){const y=Y(v);x.strokeStyle=cLine;x.lineWidth=1;x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.fillText(Math.round(v*100)+' %',L-6,y)}
+    x.textAlign='center';x.textBaseline='top';x.fillText('0',X(0),H-B+4);x.fillText(String(Math.round(N/2)),X(N/2),H-B+4);x.fillText(String(N)+' paris',X(N)-24,H-B+4);
+    x.globalAlpha=.14;x.fillStyle=cNeg;x.beginPath();x.moveTo(X(0),Y(0));for(let i=0;i<=N;i++)x.lineTo(X(i),Y(alive[i]));x.lineTo(X(N),Y(0));x.closePath();x.fill();
+    x.globalAlpha=1;x.strokeStyle=cNeg;x.lineWidth=2;x.beginPath();for(let i=0;i<=N;i++){const y=Y(alive[i]);i?x.lineTo(X(i),y):x.moveTo(X(i),y)}x.stroke();
+    x.fillStyle=cNeg;x.font='800 12px Archivo,system-ui,sans-serif';x.textAlign='right';x.textBaseline='top';x.fillText('Fin : '+Math.round(alive[N]*100)+' %',W-R,0)}
 }
-const roSim=new ResizeObserver(()=>{if(!$('#v-games').hidden)drawSim()});roSim.observe($('#simCv'));
+const roSim=new ResizeObserver(()=>{if(!$('#v-sim').hidden)drawSim()});roSim.observe($('#simCv'));
 function renderGames(){renderBingo();runSim()}
 $('#goal').addEventListener('click',()=>{clearTimeout(goalT);$('#goal').hidden=true;shutAC(goalAC);});
 const EYE='<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',EYEOFF='<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 6.7C3.8 8.4 2 12 2 12s3.6 6.5 10 6.5c1.8 0 3.4-.5 4.7-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
