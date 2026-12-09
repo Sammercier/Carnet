@@ -221,7 +221,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 16 (8 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 17 (8 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -536,7 +536,7 @@ function compute(bs,ts){
 function eqHTML(r){
   return `<div><span>Total des gains</span><span class="num pos">${smoney(r.gains)}</span></div>
   <div><span>Total des pertes</span><span class="num neg">${smoney(-r.losses)}</span></div>
-  <div class="tot"><span><b>Résultat net</b><br><small class="mut">ROI ${pct(r.roi)} sur ${money(r.staked)} misés</small></span><span class="num ${cls(r.net)}">${smoney(r.net)}</span></div>`;
+  <div class="tot"><span><b>Résultat net</b></span><span class="num ${cls(r.net)}">${smoney(r.net)}</span></div>`;
 }
 
 /* ---------- graphique ---------- */
