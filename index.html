@@ -20,7 +20,7 @@
    PICTURE: bandeau bleu marine bordé de rouge, avec une lumière de but qui s'allume quand tu es en profit
    COLOUR and TYPE: bleu, blanc, rouge (couleurs seulement, aucun logo); vert gain, rouge perte; Archivo condensé 800
    LAYOUT: colonne unique pour téléphone, barre d'onglets en bas */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0e24);--ink:light-dark(#0b0b0b,#f2f3f8);--mut:light-dark(#62667a,#a0a5c0);--line:light-dark(#e1e3ec,#262b50);--soft:light-dark(#f1f3f9,#141939);--pos:light-dark(#0a7d45,#33d17f);--neg:light-dark(#c4001f,#ff5a68);--blue:light-dark(#192168,#9aa6ff);--blueb:#192168;--red:light-dark(#af1e2d,#e0364a);--stk:light-dark(#192168,#5c68d8)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0e24);--ink:light-dark(#0b0b0b,#f2f3f8);--mut:light-dark(#62667a,#a0a5c0);--line:light-dark(#e1e3ec,#262b50);--soft:light-dark(#f1f3f9,#141939);--pos:light-dark(#0a7d45,#33d17f);--neg:light-dark(#c4001f,#ff5a68);--blue:light-dark(#3a46a3,#9aa6ff);--blueb:light-dark(#4351b4,#192168);--red:light-dark(#af1e2d,#e0364a);--stk:light-dark(#3a46a3,#5c68d8)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding:0 0 calc(150px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
@@ -173,7 +173,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .clx{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);color:var(--mut);display:grid;place-items:center}.clx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
 .slip{margin:0 0 14px;background:var(--soft);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .slipb{display:block;width:100%;text-align:left}
-.slt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 14px;background:var(--blueb);color:#dfe3ff;font-size:12px;font-weight:600}
+.slt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 14px;background:light-dark(#e4e7f6,var(--blueb));color:light-dark(#192168,#dfe3ff);font-size:12px;font-weight:600;border-bottom:1px solid light-dark(#d3d8ef,transparent)}
 .slt .sp{background:var(--red);color:#fff;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;margin-right:8px}
 .slm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px}
 .slm small{display:block;font-size:13px;color:var(--mut);line-height:1.35}
@@ -250,7 +250,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 44 (9 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 45 (9 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -790,6 +790,9 @@ function slipRow(b){
   <span class="slperf"></span>
   <span class="slf"><span>Mise<b class="num">${esc(money(b.stake))}</b></span><span>Gain possible<b class="num pos">${esc(smoney(g))}</b></span><span>Retour<b class="num">${esc(money(b.stake*b.odds))}</b></span></span></button>
   <div class="sla">${arm?'':closeLine(b)}${closeEd===b.id?'':qa}</div></li>`}
+function slipNotch(){const L=$('#dPend');if(!L)return;let e=L.parentElement,c='';while(e&&e!==document.documentElement){const v=getComputedStyle(e).backgroundColor;if(v&&v!=='transparent'&&!/rgba\(\s*0,\s*0,\s*0,\s*0\s*\)/.test(v)){c=v;break}e=e.parentElement}if(!c)c=getComputedStyle(document.body).backgroundColor;L.style.setProperty('--nb',c)}
+new MutationObserver(slipNotch).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',slipNotch)}catch(e){}
 function renderDash(){
   const bs=bets(),ts=txs(),r=compute(bs,ts);
   $('#dBank').textContent=money(r.bank);
@@ -804,7 +807,7 @@ function renderDash(){
   const pend=bs.filter(b=>b.status==='pending').sort(byDate);
   $('#pendSum').textContent=pend.length?`${pend.length} pari${pend.length>1?'s':''} · ${money(r.pending)} en jeu · gain possible ${smoney(pend.reduce((a,b)=>a+b.stake*(b.odds-1),0))}`:'';
   $('#dPend').innerHTML=pend.length?pend.map(slipRow).join(''):'<li class="empty">Aucun pari en cours. Ajoute-en un avec « + Pari ».</li>';
-  {let e=$('#dPend').parentElement,c='';while(e&&e!==document.documentElement){const v=getComputedStyle(e).backgroundColor;if(v&&v!=='transparent'&&!/rgba\(\s*0,\s*0,\s*0,\s*0\s*\)/.test(v)){c=v;break}e=e.parentElement}if(!c)c=getComputedStyle(document.body).backgroundColor;$('#dPend').style.setProperty('--nb',c)}
+  slipNotch()
 }
 let bFilter='done';
 function renderBets(){
