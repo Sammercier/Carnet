@@ -182,6 +182,11 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .tools{display:flex;flex-direction:column;gap:10px;margin-top:18px}
 .search{width:100%;min-height:46px;font-size:16px;padding:0 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+#simSc{gap:5px;overflow:visible}
+#simSc button{flex:1 0 auto;padding:0 5px;font-size:13px;white-space:nowrap}
+@media (max-width:420px){#simSc{gap:4px}#simSc button{padding:0 4px;font-size:12px}}
+@media (max-width:380px){#simSc button{padding:0 3px;font-size:11.5px}}
+@media (max-width:340px){#simSc button{padding:0 2px;font-size:10px}}
 .chips button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:600}
 .chips button[aria-pressed=true]{background:var(--blueb);color:#fff;border-color:var(--blueb)}
 .count{font-size:13px;color:var(--mut);margin:12px 0 0}
@@ -228,7 +233,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 36 (9 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 40 (9 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -297,7 +302,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .cmp{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
 .cmp th,.cmp td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums}
 .cmp thead th{font-size:12px;font-weight:700;color:var(--mut);vertical-align:bottom;line-height:1.25}
-.cmp tbody th{text-align:left;font-size:13px;font-weight:600;color:var(--mut);width:28%}
+.cmp tbody th{text-align:left;font-size:13px;font-weight:600;color:var(--mut);width:24%}
+.cmp td{font-size:13px}
 .cmp td{font-weight:800}
 .cmp td small{display:block;font-size:11px;font-weight:600;color:var(--mut)}
 .cmp .on{background:var(--soft)}
@@ -331,6 +337,23 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #v-stats{background:var(--soft);margin:0 calc(-1 * max(18px,env(safe-area-inset-left)));padding:2px max(18px,env(safe-area-inset-left)) 24px}
 #v-stats .stitle{border-top:0;margin-top:22px}
 .perbar{position:sticky;top:0;z-index:3;background:var(--soft);padding:8px 0 10px;margin-bottom:4px}
+.cupar>summary{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;list-style:none;cursor:pointer;min-height:32px}
+.cupar>summary::-webkit-details-marker{display:none}
+.cupar>summary h2{flex:1;margin:0;font-size:21px;border:0;padding:0}
+.cupar>summary .cusum{order:3;flex-basis:100%;font-size:14px;color:var(--mut)}
+.cupar>summary svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--mut);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.cupar[open]>summary{margin-bottom:12px}.cupar[open]>summary .cusum{display:none}.cupar[open]>summary svg{transform:rotate(180deg)}
+.cures{padding:12px 0 4px;border-top:2px solid var(--ink)}
+.lnk{display:inline;padding:0;font:inherit;color:var(--blue);font-weight:700;text-decoration:underline}
+.cures .cmise{font-size:30px;font-weight:800;line-height:1.15}
+.cures .cmise small{font-size:15px;font-weight:700;color:var(--mut);margin-left:6px}
+.cures p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+.cures .cap{color:var(--neg,#d33)}
+.cutab{width:100%;border-collapse:collapse;font-size:14px}
+.cutab th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:0 0 6px}
+.cutab td{padding:7px 0;border-top:1px solid var(--line);font-weight:700}
+.cutab th:not(:first-child),.cutab td:not(:first-child){text-align:right}
+.cutab td small{color:var(--mut);font-weight:600}
 .scat{margin-top:18px;padding:16px 16px 12px;background:var(--bg);border:1px solid var(--line);border-top:5px solid var(--blueb);border-radius:12px;box-shadow:0 2px 10px rgb(10 14 40/.06)}
 .scat>h2{border-top:0;padding-top:0;margin:0 0 12px;font-size:21px}
 .scat .eq{margin-top:0}
@@ -372,15 +395,35 @@ button{cursor:pointer;border:0;background:none;padding:0}
 <section class="view more" id="v-more" hidden>
   <h2 class="stitle">Plus</h2>
   <div class="tiles">
+    <button class="tile" data-view="calcul"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg></span><span class="ttx"><b>Calculateur de mise</b><small>Combien miser pour gagner 1 unité</small></span><svg class="tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <button class="tile" data-view="simulateur"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg></span><span class="ttx"><b>Simulateur de chance</b><small>L'effet de la chance sur tes paris</small></span><svg class="tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <button class="tile" data-view="bingo"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg></span><span class="ttx"><b>Bingo de match</b><small id="tileBg">À jouer pendant un match</small></span><svg class="tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</section>
+<section class="view more" id="v-calc" hidden>
+  <button class="back" data-view="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Plus</button>
+  <h2 class="stitle">Calculateur de mise</h2>
+  <details class="scat cupar" id="cuPar"><summary><h2>Paramètres</h2><span class="cusum" id="cuSum"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+    <label class="field">Type d'unité<select id="cuT"><option value="usd">Montant fixe ($)</option><option value="pct">Pourcentage de la bankroll (%)</option></select></label>
+    <label class="field"><span id="cuUl">Valeur d'une unité ($)</span><input id="cuU" inputmode="decimal" autocomplete="off" placeholder="ex. 2"></label>
+    <p class="note" id="cuUv" hidden></p>
+    <label class="field">Mise maximale (unités)<input id="cuMax" inputmode="decimal" autocomplete="off" placeholder="ex. 2"></label>
+    <label class="field">Arrondir la mise<select id="cuR"><option value="0.01">Au cent près</option><option value="0.5">À 0,50 $ près</option><option value="1">Au dollar près</option></select></label>
+    <p class="note" style="margin-bottom:4px">Ces paramètres restent enregistrés tant que tu ne les changes pas.</p>
+  </details>
+  <div class="scat"><h2>Quoi miser</h2>
+    <p class="note">Miser pour gagner : chaque pari gagnant te rapporte le même montant, 1 unité. Quand la cote est basse (un favori), chaque dollar misé rapporte peu, alors tu mises plus. Quand la cote est haute (un négligé), chaque dollar rapporte beaucoup, alors tu mises moins.</p>
+    <label class="field">Cote<input id="cuO" inputmode="decimal" autocomplete="off"></label>
+    <div id="cuOut"></div>
+    <h3 class="h3">Repères</h3>
+    <div id="cuTab"></div>
   </div>
 </section>
 <section class="view more" id="v-sim" hidden>
   <button class="back" data-view="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Plus</button>
   <h2 class="stitle">Simulateur de chance</h2>
   <div class="scat"><p class="note">Plein de « toi » font chacun la même série de paris. Seule la chance change.</p>
-    <div class="chips" id="simSc"><button data-sc="none" aria-pressed="true">Sans avantage</button><button data-sc="now" aria-pressed="false">Ton rythme</button><button data-sc="edge" aria-pressed="false">Avantage +3 %</button></div>
+    <div class="chips" id="simSc"><button data-sc="none" aria-pressed="true">Sans avantage</button><button data-sc="now" aria-pressed="false">Ton rythme</button><button data-sc="edge" aria-pressed="false">Avantage +3 %</button><button data-sc="unit" aria-pressed="false">MPG</button></div>
     <label class="simm" id="simMRow"><span>Marge de Mise-o-jeu</span><input type="range" id="simM" min="0" max="15" step="0.5" value="7"><b id="simMv">7 %</b></label>
     <p class="simnl">Nombre de paris</p><div class="chips simn" id="simN"><button data-sn="100" aria-pressed="false">100</button><button data-sn="250" aria-pressed="true">250</button><button data-sn="500" aria-pressed="false">500</button><button data-sn="1000" aria-pressed="false">1 000</button></div>
     <canvas id="simCv" class="simcv" aria-label="Courbes de bankroll simulées"></canvas>
@@ -807,16 +850,16 @@ function renderLists(){
   const bk=[...new Set([...bs.map(b=>b.book),...ts.map(t=>t.book)].filter(Boolean).concat(BOOKS))];
   $('#dlBook').innerHTML=bk.map(v=>`<option value="${esc(v)}">`).join('');
 }
-function render(){renderDash();renderBets();renderBank();renderStats();renderLists()}
+function render(){renderDash();renderBets();renderBank();renderStats();renderLists();if(!$('#v-calc').hidden)renderCalc()}
 
 /* ---------- navigation ---------- */
-const VIEWS={accueil:'v-dash',paris:'v-bets',banque:'v-bank',stats:'v-stats',plus:'v-more',simulateur:'v-sim',bingo:'v-bingo'},NAVOF={simulateur:'plus',bingo:'plus'};
+const VIEWS={accueil:'v-dash',paris:'v-bets',banque:'v-bank',stats:'v-stats',plus:'v-more',simulateur:'v-sim',bingo:'v-bingo',calcul:'v-calc'},NAVOF={simulateur:'plus',bingo:'plus',calcul:'plus'};
 function show(){
   const h=location.hash.slice(1),v=VIEWS[h]?h:'accueil';
   for(const[k,id]of Object.entries(VIEWS))document.getElementById(id).hidden=k!==v;
   const nv=NAVOF[v]||v;$$('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===nv?'page':'false'));
   window.scrollTo(0,0);
-  if(v==='bingo')renderBingo();if(v==='simulateur')runSim();if(v==='plus')renderTiles();
+  if(v==='bingo')renderBingo();if(v==='simulateur')runSim();if(v==='plus')renderTiles();if(v==='calcul'){$('#cuPar').open=!!CU.open;cuSync();renderCalc()}
 }
 
 /* ---------- formulaires ---------- */
@@ -1106,6 +1149,36 @@ const EXPL={
   document.addEventListener('pointerdown',()=>{if(!pop.hidden)hide()},true);
   addEventListener('scroll',()=>{if(!pop.hidden)hide()},{passive:true});
   addEventListener('hashchange',hide);}
+/* ---------- onglet Plus : calculateur de mise (miser pour gagner) ---------- */
+let CU={t:'usd',u:0,p:0,max:2,r:0.5,open:true};try{CU={...CU,...JSON.parse(localStorage.getItem('carnet-paris-unite')||'{}')}}catch(e){}
+const cuF=v=>NF.format(v);
+const cuBank=()=>compute(bets(),txs()).bank;
+const cuUnit=()=>CU.t==='pct'?Math.round(Math.max(0,cuBank())*CU.p)/100:CU.u;
+const cuStake=(o,U=cuUnit())=>{const want=U/(o-1),cap=CU.max>0?CU.max*U:Infinity,raw=Math.min(want,cap),r=CU.r||0.01;
+  let st=Math.round(raw/r)*r;if(st>cap+1e-9)st=Math.floor(cap/r)*r;if(st<r)st=r;return{st:Math.round(st*100)/100,capped:want>cap+1e-9,want}};
+function cuSync(){$('#cuT').value=CU.t;const v=CU.t==='pct'?CU.p:CU.u;$('#cuU').value=v?String(v).replace('.',','):'';$('#cuUl').textContent=CU.t==='pct'?'Valeur d\'une unité (% de la bankroll)':'Valeur d\'une unité ($)';$('#cuU').placeholder=CU.t==='pct'?'ex. 1':'ex. 2';$('#cuMax').value=CU.max?String(CU.max).replace('.',','):'';$('#cuR').value=String(CU.r);$('#cuO').placeholder=settings.oddsFmt==='us'?'ex. -110 ou +150':'ex. 1,91';$('#cuO').inputMode=settings.oddsFmt==='us'?'text':'decimal'}
+function cuSave(){try{localStorage.setItem('carnet-paris-unite',JSON.stringify(CU))}catch(e){}}
+const fu=v=>(Math.round(v*100)/100).toString().replace('.',',')+' u';
+function renderCalc(){const out=$('#cuOut'),tab=$('#cuTab'),U=cuUnit();
+  const uv=$('#cuUv');uv.hidden=CU.t!=='pct';if(CU.t==='pct')uv.textContent=`= ${cuF(U)} par unité (${String(CU.p||0).replace('.',',')} % de ta bankroll de ${money(cuBank())}). L'unité suit ta bankroll actuelle.`;
+  {const bk=cuBank(),bp=bk>0?U/bk*100:0;$('#cuSum').textContent=U>0?`1 u = ${cuF(U)}${bp?' ('+(Math.round(bp*10)/10).toString().replace('.',',')+' % de ta bankroll)':''} · max ${CU.max?fu(CU.max):'aucun'}`:'À remplir'}
+  if(!(U>0)){out.innerHTML='<p class="note">Entre la valeur d\'une unité dans les paramètres.</p>';tab.innerHTML='';return}
+  const o=parseOdds($('#cuO').value);
+  if(!(o>1))out.innerHTML=`<p class="note">Entre la cote pour voir quoi miser. Gain visé : ${esc(cuF(U))} (1 u).</p>`;
+  else{const{st,capped,want}=cuStake(o,U),g=st*(o-1);
+    out.innerHTML=`<div class="cures"><div class="cmise num">${esc(cuF(st))}<small>${fu(st/U)}</small></div>
+      <p>Si tu gagnes : <b>+${esc(cuF(g))}</b> (${fu(g/U)}) · retour total ${esc(cuF(st+g))}</p>
+      ${capped?`<p class="cap">Plafonnée à ${fu(CU.max)} : à cette cote, gagner 1 u demanderait ${fu(want/U)}.</p>`:''}</div>`}
+  const L=[1.5,1.75,1.91,2,2.5,3,4];
+  tab.innerHTML=`<table class="cutab"><tr><th>Cote</th><th>Mise</th><th>Gain</th></tr>${L.map(o=>{const{st}=cuStake(o,U);return`<tr><td>${esc(fodds(o))}</td><td>${esc(cuF(st))} <small>${fu(st/U)}</small></td><td>+${esc(cuF(st*(o-1)))}</td></tr>`}).join('')}</table>`}
+$('#v-calc').addEventListener('input',e=>{const t=e.target;
+  if(t.id==='cuU'){const v=num(t.value),k=v>0?Math.round(v*100)/100:0;if(CU.t==='pct')CU.p=k;else CU.u=k;cuSave()}
+  else if(t.id==='cuT'){CU.t=t.value==='pct'?'pct':'usd';cuSave();cuSync()}
+  else if(t.id==='cuMax'){const v=num(t.value);CU.max=v>0?v:0;cuSave()}
+  else if(t.id==='cuR'){CU.r=+t.value||0.01;cuSave()}
+  renderCalc()});
+$('#cuR').addEventListener('change',e=>{CU.r=+e.target.value||0.01;cuSave();renderCalc()});
+$('#cuPar').addEventListener('toggle',()=>{CU.open=$('#cuPar').open;cuSave()});
 function renderTiles(){const el=$('#tileBg');if(el)el.textContent=bingoN?bingoN+' bingo'+(bingoN>1?'s':'')+' jusqu\'ici':'À jouer pendant un match'}
 
 /* ---------- onglet Jeux : simulateur de chance ---------- */
@@ -1121,10 +1194,12 @@ function runSim(){
   if(pool.length<10){simRes=null;$('#simCmp').innerHTML='';el.innerHTML=`<p class="note">Il faut au moins 10 paris gagnés ou perdus pour lancer le simulateur. Tu en as ${pool.length}.</p>`;$('#simCv').hidden=true;return}
   const r=compute(bets(),txs()),start=r.bank>1?r.bank:100;
   const roi=pool.reduce((a,b)=>a+profit(b),0)/pool.reduce((a,b)=>a+(+b.stake),0);
-  syncM();const adj=simSc==='none'?1-MARGE:simSc==='edge'?1.03:1+roi;
+  syncM();const adj=simSc==='none'?1-MARGE:simSc==='edge'?1.03:1+roi,UN=simSc==='unit';
+  if(UN&&!unitOK()){simRes=null;simStats=null;drawSim();el.innerHTML='<p class="note" style="margin-top:14px">Pour simuler « Miser pour gagner », entre d\'abord la valeur d\'une unité dans le <button class="lnk" data-view="calcul">calculateur de mise</button>.</p>';renderCmp(pool,start,roi,N,null);return}
+  let sumS=0,nS=0;
   const RUNS=1000,DRAW=100,N=simN,paths=[],ends=[],dds=[],streaks=[],busts=[],peaks=[],peakAts=[],wstreaks=[],rises=[];let bust=0;
   for(let k=0;k<RUNS;k++){let bk=start,peak=start,dd=0,st=0,mx=0,ba=0,pa=0,ws=0,mxw=0,tr=start,ru=0;const p=new Float32Array(N+1);p[0]=bk;
-    for(let i=1;i<=N;i++){if(bk>0.01){const b=pool[Math.floor(Math.random()*pool.length)],o=+b.odds,s=Math.min(+b.stake,bk),q=Math.min(.97,adj/o);
+    for(let i=1;i<=N;i++){if(bk>0.01){const b=pool[Math.floor(Math.random()*pool.length)],o=+b.odds,s=UN?unitStake(o,bk):Math.min(+b.stake,bk),q=Math.min(.97,adj/o);sumS+=s;nS++;
         if(Math.random()<q){bk+=s*(o-1);st=0;ws++;if(ws>mxw)mxw=ws}else{bk-=s;st++;ws=0;if(st>mx)mx=st}
         if(bk>peak){peak=bk;pa=i}dd=Math.max(dd,(peak-bk)/peak);if(bk>0.01){if(bk<tr)tr=bk;else ru=Math.max(ru,(bk-tr)/tr)}if(bk<=0.01&&!ba)ba=i}
       p[i]=bk}
@@ -1135,23 +1210,27 @@ function runSim(){
   for(let i=0;i<=N;i++){let a=0;for(let k=0;k<RUNS;k++){const v=paths[k][i];col[k]=v;if(v>0.01)a++}col.sort();qs.forEach((q,j)=>{Q[j][i]=col[Math.min(RUNS-1,Math.floor(RUNS*q))]});alive[i]=a/RUNS}
   simRes={paths:paths.slice(0,DRAW),Q,alive,start,N};drawSim();
   const win=ends.filter(v=>v>start).length,pkM=med(peaks),pkAt=med(peakAts),wsM=med(wstreaks),ruM=Math.round(med(rises)*100),surv=ends.filter(v=>v>0.01),mEnd=surv.length?med(surv):0,ruinN=busts.length?med(busts):0,ddM=Math.round(med(dds)*100),stM=med(streaks);
-  const avgS=pool.reduce((a,b)=>a+(+b.stake),0)/pool.length;let zeroAt=0;for(let i=0;i<=N;i++)if(Q[2][i]<=0.01){zeroAt=i;break}
+  const avgS=UN&&nS?sumS/nS:pool.reduce((a,b)=>a+(+b.stake),0)/pool.length;let zeroAt=0;for(let i=0;i<=N;i++)if(Q[2][i]<=0.01){zeroAt=i;break}
   simStats={medEnd:Q[2][N],zeroAt,avg:avgS,sp:Math.round(avgS/start*100),ev:adj-1,gain:avgS*(adj-1),N,start,mid:mEnd,surv:surv.length,peak:pkM,peakAt:pkAt,wstreak:wsM,rise:ruM,ruinN,bustPct:per100(bust),dd:ddM,streak:stM};
-  const scTxt=simSc==='none'?`tu choisis tes paris ni mieux ni moins bien que le marché. Tu ne fais donc que payer la marge de Mise-o-jeu : elle garde en moyenne ${fmtM(MARGE)} de chaque dollar misé, soit environ ${money(avgS*MARGE)} par pari avec ta mise moyenne de ${money(avgS)}. Sur un petit nombre de paris, la chance peut cacher cette perte, mais plus tu paries, plus la marge finit par gagner`:simSc==='edge'?'tu as un petit avantage de 3 % sur les cotes':`tu continues au rythme de tes résultats réels (ROI de ${pct(roi)}), ce qui reste très incertain avec ${pool.length} paris`;
+  const scTxt=simSc==='none'?`tu choisis tes paris ni mieux ni moins bien que le marché. Tu ne fais donc que payer la marge de Mise-o-jeu : elle garde en moyenne ${fmtM(MARGE)} de chaque dollar misé, soit environ ${money(avgS*MARGE)} par pari avec ta mise moyenne de ${money(avgS)}. Sur un petit nombre de paris, la chance peut cacher cette perte, mais plus tu paries, plus la marge finit par gagner`:simSc==='edge'?'tu as un petit avantage de 3 % sur les cotes':UN?`tu continues au rythme de tes résultats réels (ROI de ${pct(roi)}), mais en misant selon ton calculateur de mise : miser pour gagner 1 u (${unitDesc()}, maximum ${CU.max?fu(CU.max):'aucun'}). La mise moyenne simulée est d'environ ${money(avgS)}`:`tu continues au rythme de tes résultats réels (ROI de ${pct(roi)}), ce qui reste très incertain avec ${pool.length} paris`;
   el.innerHTML=`<p class="simlead">Après <b>${N.toLocaleString('fr-CA')} paris</b>, <b>${per100(win)} « toi » sur 100</b> sont gagnants.</p>
     <div class="simk"><div data-ex="mid"><span>Bankroll du milieu (non ruinés)</span><b class="num ${cls(mEnd-start)}">${surv.length?esc(money(mEnd)):'—'}</b></div><div data-ex="start"><span>Départ</span><b class="num">${esc(money(start))}</b></div>
     <div data-ex="ruin"><span>Ruine typique après</span><b class="num${ruinN?' neg':''}">${ruinN?ruinN+' paris':'Aucune ruine'}</b></div><div data-ex="peak" class="pkc"><span>Sommet typique après</span><b class="num">${pkAt?pkAt+' paris à '+esc(money(pkM)):'Jamais'}</b>${pkAt?'':'<small>jamais au-dessus du départ</small>'}</div>
     <div data-ex="streak"><span>Plus longue série de défaites typique</span><b class="num">${stM}</b></div><div data-ex="wstreak"><span>Plus longue série de réussites typique</span><b class="num">${wsM}</b></div>
     <div data-ex="dd"><span>Pire baisse typique</span><b class="num">−${ddM} %</b></div><div data-ex="rise"><span>Meilleure hausse typique</span><b class="num pos">+${ruM} %</b></div></div>
     ${per100(bust)?`<p class="simbust">Finissent ruinés : ${per100(bust)} sur 100</p>`:''}
-    <p class="note">Chaque « toi » reprend au hasard la cote et la mise de tes ${pool.length} vrais paris réglés, en supposant que ${scTxt}. Les chiffres viennent de 1 000 simulations (100 sont dessinées). Le simulateur montre l'effet de la chance. Il ne prédit pas l'avenir.</p>`;
+    <p class="note">Chaque « toi » reprend au hasard la cote${UN?'':' et la mise'} de tes ${pool.length} vrais paris réglés, en supposant que ${scTxt}. Les chiffres viennent de 1 000 simulations (100 sont dessinées). Le simulateur montre l'effet de la chance. Il ne prédit pas l'avenir.</p>`;
   {const pb=el.querySelector('.pkc b');if(pb)for(let f=18;pb.scrollWidth>pb.clientWidth&&f>11;)pb.style.fontSize=(--f)+'px'}
   renderCmp(pool,start,roi,N,{w:per100(win),b:per100(bust),mid:mEnd,surv:surv.length,ruinN,pk:pkM,pkAt});
 }
 /* comparaison des 3 scénarios */
-function simQuick(pool,start,adj,N,RUNS){let win=0,bust=0;const ends=[],busts=[],pks=[],pkis=[];
+/* mise « miser pour gagner » selon les paramètres du calculateur ; en mode %, l'unité suit la bankroll simulée */
+const unitOK=()=>CU.t==='pct'?CU.p>0:CU.u>0;
+const unitStake=(o,bk)=>{const U=CU.t==='pct'?bk*CU.p/100:CU.u;return Math.min(cuStake(o,U).st,bk)};
+const unitDesc=()=>CU.t==='pct'?`1 u = ${String(CU.p).replace('.',',')} % de la bankroll, recalculé à chaque pari`:`1 u = ${money(CU.u)}`;
+function simQuick(pool,start,adj,N,RUNS,unit){let win=0,bust=0;const ends=[],busts=[],pks=[],pkis=[];
   for(let k=0;k<RUNS;k++){let bk=start,ba=0,pk=start,pi=0;
-    for(let i=1;i<=N&&bk>0.01;i++){const b=pool[Math.floor(Math.random()*pool.length)],o=+b.odds,s=Math.min(+b.stake,bk);
+    for(let i=1;i<=N&&bk>0.01;i++){const b=pool[Math.floor(Math.random()*pool.length)],o=+b.odds,s=unit?unitStake(o,bk):Math.min(+b.stake,bk);
       if(Math.random()<Math.min(.97,adj/o))bk+=s*(o-1);else bk-=s;if(bk<=0.01)ba=i;if(bk>pk){pk=bk;pi=i}}
     pks.push(pk);pkis.push(pi);
     if(bk<=0.01){bust++;busts.push(ba)}else ends.push(bk);if(bk>start)win++}
@@ -1159,22 +1238,29 @@ function simQuick(pool,start,adj,N,RUNS){let win=0,bust=0;const ends=[],busts=[]
   const pp=v=>v<=0?0:v>=RUNS?100:Math.min(99,Math.max(1,Math.round(v*100/RUNS)));
   return{w:pp(win),b:pp(bust),mid:med(ends),surv:ends.length,ruinN:med(busts),pk:med(pks),pkAt:med(pkis)}}
 function renderCmp(pool,start,roi,N,cur){
-  const adjOf={none:1-MARGE,now:1+roi,edge:1.03},R={};
-  for(const k of['none','now','edge'])R[k]=k===simSc?cur:simQuick(pool,start,adjOf[k],N,1000);
+  const adjOf={none:1-MARGE,now:1+roi,edge:1.03,unit:1+roi},R={},KS=['none','now','edge','unit'],uok=unitOK();
+  for(const k of KS)R[k]=k==='unit'&&!uok?null:k===simSc&&cur?cur:simQuick(pool,start,adjOf[k],N,1000,k==='unit');
   const avg=pool.reduce((a,b)=>a+(+b.stake),0)/pool.length,sp=Math.round(avg/start*100),unit=Math.max(1,Math.round(start*.025));
-  const col=(k,f)=>`<td${k==='now'?' class="on"':''}>${f(R[k])}</td>`,row=(lbl,f)=>`<tr><th>${lbl}</th>${['none','now','edge'].map(k=>col(k,f)).join('')}</tr>`;
+  const col=(k,f)=>`<td${k==='now'?' class="on"':''}>${R[k]?f(R[k]):'—'}</td>`,row=(lbl,f)=>`<tr><th>${lbl}</th>${KS.map(k=>col(k,f)).join('')}</tr>`;
   const minB=Math.min(R.none.b,R.now.b,R.edge.b),maxW=Math.max(R.now.w,R.edge.w);
   const c=[];
   c.push(`Selon ton vrai niveau, entre <b>${R.none.w}</b> et <b>${maxW} « toi » sur 100</b> finissent gagnants après ${N.toLocaleString('fr-CA')} paris.`);
-  if(minB>=20)c.push(`Même dans le meilleur scénario, <b class="neg">${minB} sur 100 se ruinent</b>. Le risque vient surtout de la taille de tes mises (en moyenne ${sp} % de ta bankroll par pari), pas seulement de ton talent.`);
+  if(minB>=20)c.push(`Avec tes mises actuelles, même dans le meilleur scénario, <b class="neg">${minB} sur 100 se ruinent</b>. Le risque vient surtout de la taille de tes mises (en moyenne ${sp} % de ta bankroll par pari), pas seulement de ton talent.`);
   else if(R.none.b>=10)c.push(`Sans avantage, <b class="neg">${R.none.b} sur 100 se ruinent</b>. Avec un avantage, la ruine devient plus rare : tout dépend donc de savoir si ton avantage est réel.`);
-  else c.push('Le risque de ruine reste limité dans les trois scénarios : tes mises sont raisonnables pour ta bankroll.');
+  else c.push('Avec tes mises actuelles, le risque de ruine reste limité : elles sont raisonnables pour ta bankroll.');
   if(roi>.03)c.push(`Ton rythme actuel (ROI de ${pct(roi)}) est plus optimiste qu'un avantage de 3 %, ce qui est rare à long terme. ${pool.length} paris ne suffisent pas à le confirmer : il en faudrait environ 300.`);
   else if(roi>=-.03)c.push(`Ton rythme actuel (ROI de ${pct(roi)}) est proche d'un résultat neutre.`);
   else c.push(`Ton rythme actuel (ROI de ${pct(roi)}) est perdant : sans changement, il ressemble au scénario sans avantage.`);
-  const act=minB>=20?`prévois ta bankroll pour le scénario sans avantage, et vise des mises d'environ 2 à 3 % de ta bankroll (autour de ${HIDE?'••':unit} $ au lieu de ${HIDE?'••':Math.round(avg)} $).`:'prévois ta bankroll pour le scénario sans avantage, et considère les autres comme un bonus possible.';
-  $('#simCmp').innerHTML=`<h3 class="cmph">Comparaison des 3 scénarios</h3><p class="note" style="margin:2px 0 10px">Mêmes paris, ${N.toLocaleString('fr-CA')} paris chacun, marge de ${fmtM(MARGE)} pour « sans avantage ».</p>
-    <table class="cmp"><thead><tr><th></th><th>Sans avantage</th><th class="on">Ton rythme</th><th>Avantage +3&nbsp;%</th></tr></thead><tbody>
+  if(!uok)c.push('Pour comparer « Miser pour gagner », entre la valeur d\'une unité dans le calculateur de mise.');
+  else{const U=R.unit,d=R.now.b-U.b,ud=esc(unitDesc());
+    if(U.b<=2&&R.now.b<=2)c.push(`Au même rythme, presque personne ne se ruine, que tu mises comme maintenant ou avec <b>miser pour gagner</b> (${ud}). La différence est dans le gain : la bankroll du milieu finit à ${esc(money(U.mid))} au lieu de ${esc(money(R.now.mid))}, parce que la taille de tes mises change.`);
+    else if(Math.abs(d)<=2)c.push(`<b>Miser pour gagner</b> (${ud}) donne à peu près le même risque de ruine que tes mises actuelles, au même rythme : ${U.b} sur 100 au lieu de ${R.now.b}.`);
+    else if(d>0)c.push(`<b>Miser pour gagner</b> (${ud}) fait passer la ruine de <b class="neg">${R.now.b}</b> à <b>${U.b} sur 100</b>, au même rythme : seule la taille des mises change. ${U.surv&&R.now.surv?(U.mid<R.now.mid?`En échange, la bankroll du milieu des non-ruinés monte moins vite (${esc(money(U.mid))} au lieu de ${esc(money(R.now.mid))}) : moins de risque, moins de gain.`:`Et la bankroll du milieu des non-ruinés finit même plus haut (${esc(money(U.mid))} au lieu de ${esc(money(R.now.mid))}).`):''}`);
+    else c.push(`Attention : avec ton unité actuelle (${ud}), <b>miser pour gagner</b> te ruine plus souvent que tes mises actuelles (<b class="neg">${U.b} sur 100</b> au lieu de ${R.now.b}). Ton unité est grosse pour ta bankroll.`)}
+  const better=uok&&R.unit.b<R.now.b-2;
+  const act=better?`prévois ta bankroll pour le scénario sans avantage, et suis ton calculateur de mise : au même rythme, ${R.unit.b?R.unit.b+' « toi » sur 100 se ruinent':'presque aucun « toi » ne se ruine'} au lieu de ${R.now.b} sur 100.`:minB>=20?`prévois ta bankroll pour le scénario sans avantage, et vise des mises d'environ 2 à 3 % de ta bankroll (autour de ${HIDE?'••':unit} $ au lieu de ${HIDE?'••':Math.round(avg)} $).`:'prévois ta bankroll pour le scénario sans avantage, et considère les autres comme un bonus possible.';
+  $('#simCmp').innerHTML=`<h3 class="cmph">Comparaison des 4 scénarios</h3><p class="note" style="margin:2px 0 10px">Mêmes paris, ${N.toLocaleString('fr-CA')} paris chacun, marge de ${fmtM(MARGE)} pour « sans avantage ». « MPG » (miser pour gagner) garde ton rythme, mais mise selon ton calculateur de mise.</p>
+    <table class="cmp"><thead><tr><th></th><th>Sans avantage</th><th class="on">Ton rythme</th><th>Avantage +3&nbsp;%</th><th>MPG</th></tr></thead><tbody>
     ${row('Gagnants',r=>r.w+' %')}${row('Ruinés',r=>`<span class="${r.b?'neg':''}">${r.b} %</span>`)}${row('Milieu (non ruinés)',r=>r.surv?`<span class="${cls(r.mid-start)}">${esc(money(r.mid))}</span>`:'—')}${row('Ruine typique',r=>r.ruinN?r.ruinN+' paris':'—')}${row('Sommet typique',r=>r.pkAt?`${r.pkAt} paris<small>${esc(money(r.pk))}</small>`:'Jamais')}
     </tbody></table>
     <div class="cmpc">${c.map(x=>'<p>'+x+'</p>').join('')}<p class="cmpa"><b>À retenir :</b> ${act}</p></div>`;
