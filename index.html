@@ -342,26 +342,6 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .perbar{position:sticky;top:0;z-index:3;background:var(--soft);padding:8px 0 10px;margin-bottom:4px}
 .psec{margin:20px 0 8px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .psep{border:0;border-top:1px solid var(--line);margin:24px 0 0}
-.rjbar{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1.3fr 1fr .8fr;gap:8px;margin-top:14px;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 14px rgb(10 14 40/.12)}
-.rjbar small{display:block;font-size:12px;color:var(--mut);font-weight:600}
-.rjbar b{font-size:20px;font-weight:800;line-height:1.2}
-.rjbar #rjBal{font-size:24px;display:inline-block;transition:color .3s}
-.rjbar #rjBal.up{animation:rjup .9s}.rjbar #rjBal.dn{animation:rjdn .9s}
-@keyframes rjup{0%,40%{color:var(--pos);transform:scale(1.12)}100%{transform:none}}
-@keyframes rjdn{0%,40%{color:var(--neg);transform:scale(1.12)}100%{transform:none}}
-.rjm{font-size:20px;font-weight:800;line-height:1.25}
-.rjm span{display:block;font-size:14px;font-weight:600;color:var(--mut)}
-.rjopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.rjopts.one{grid-template-columns:1fr}
-.rjopts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:74px;padding:10px;border:2px solid var(--line);border-radius:12px;text-align:center}
-.rjopts button b{font-size:16px;line-height:1.25}
-.rjopts button span{font-size:20px;font-weight:800;color:var(--blue)}
-.rjopts button[aria-pressed=true]{border-color:var(--blueb);background:var(--blueb);color:#fff}
-.rjopts button[aria-pressed=true] span{color:#fff}
-.rjres{margin:14px 0 4px;font-size:30px;font-weight:800}
-.rjrec{margin:14px 0 0;font-size:14px;color:var(--mut)}
-.rjquit{display:block;margin:16px auto 0;font-size:14px}
-.b:disabled{opacity:.45}
 .cupar>summary{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;list-style:none;cursor:pointer;min-height:32px}
 .cupar>summary::-webkit-details-marker{display:none}
 .cupar>summary h2{flex:1;margin:0;font-size:21px;border:0;padding:0}
@@ -428,13 +408,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <h3 class="psec">Jeux</h3>
   <div class="tiles">
     <button class="tile" data-view="bingo"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg></span><span class="ttx"><b>Bingo de match</b><small id="tileBg">À jouer pendant un match</small></span><svg class="tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-    <button class="tile" data-view="rejeu"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/><path d="M12 8v4l3 2"/></svg></span><span class="ttx"><b>Rejoue ta saison</b><small>Tes vrais paris, dans le désordre</small></span><svg class="tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
-</section>
-<section class="view more" id="v-rejeu" hidden>
-  <button class="back" data-view="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Plus</button>
-  <h2 class="stitle">Rejoue ta saison</h2>
-  <div id="rjBox"></div>
 </section>
 <section class="view more" id="v-calc" hidden>
   <button class="back" data-view="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Plus</button>
@@ -886,16 +860,16 @@ function renderLists(){
   const bk=[...new Set([...bs.map(b=>b.book),...ts.map(t=>t.book)].filter(Boolean).concat(BOOKS))];
   $('#dlBook').innerHTML=bk.map(v=>`<option value="${esc(v)}">`).join('');
 }
-function render(){renderDash();renderBets();renderBank();renderStats();renderLists();if(!$('#v-calc').hidden)renderCalc();if(!$('#v-rejeu').hidden)renderRejeu()}
+function render(){renderDash();renderBets();renderBank();renderStats();renderLists();if(!$('#v-calc').hidden)renderCalc()}
 
 /* ---------- navigation ---------- */
-const VIEWS={accueil:'v-dash',paris:'v-bets',banque:'v-bank',stats:'v-stats',plus:'v-more',simulateur:'v-sim',bingo:'v-bingo',calcul:'v-calc',rejeu:'v-rejeu'},NAVOF={simulateur:'plus',bingo:'plus',calcul:'plus',rejeu:'plus'};
+const VIEWS={accueil:'v-dash',paris:'v-bets',banque:'v-bank',stats:'v-stats',plus:'v-more',simulateur:'v-sim',bingo:'v-bingo',calcul:'v-calc'},NAVOF={simulateur:'plus',bingo:'plus',calcul:'plus'};
 function show(){
   const h=location.hash.slice(1),v=VIEWS[h]?h:'accueil';
   for(const[k,id]of Object.entries(VIEWS))document.getElementById(id).hidden=k!==v;
   const nv=NAVOF[v]||v;$$('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===nv?'page':'false'));
   window.scrollTo(0,0);
-  if(v==='bingo')renderBingo();if(v==='simulateur')runSim();if(v==='plus')renderTiles();if(v==='calcul'){$('#cuPar').open=!!CU.open;cuSync();renderCalc()}if(v==='rejeu'){rjQuit=false;renderRejeu()}
+  if(v==='bingo')renderBingo();if(v==='simulateur')runSim();if(v==='plus')renderTiles();if(v==='calcul'){$('#cuPar').open=!!CU.open;cuSync();renderCalc()}
 }
 
 /* ---------- formulaires ---------- */
@@ -1663,77 +1637,6 @@ $('#dPend').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cl
 fb.elements.live.addEventListener('change',()=>{$('#lClose').hidden=fb.elements.live.checked});
 const ch=$('#chart');ch.addEventListener('pointermove',onPoint);ch.addEventListener('pointerdown',onPoint);
 const roChart=new ResizeObserver(()=>drawChart());roChart.observe(ch);
-/* ---------- onglet Plus : Rejoue ta saison (jeu, lecture seule : ne modifie jamais tes paris) ---------- */
-const RJK='carnet-paris-rejeu';
-let RJ={best:null,played:0,amt:5,len:10,cur:null};try{RJ={...RJ,...JSON.parse(localStorage.getItem(RJK)||'{}')}}catch(e){}
-const rjSave=()=>{try{localStorage.setItem(RJK,JSON.stringify(RJ))}catch(e){}};
-const rjF=v=>NF.format(v),rjS=v=>(v>0.004?'+':v<-0.004?'−':'')+NF.format(Math.abs(v));
-const rjPool=()=>bets().filter(b=>['won','lost','void'].includes(b.status)&&+b.odds>1);
-function rjOther(b){let lbl=null;
-  if(['ml','pl','pladd'].includes(b.mkt)&&(b.side==='home'||b.side==='away')&&b.home&&b.away){const ot=b.side==='home'?b.away:b.home;
-    if(b.mkt==='ml')lbl=ot;else{const m=String(b.pick||'').trim().match(/^([+\-−]?)\s*(\d+(?:[.,]\d+)?)$/);if(!m)return null;lbl=ot+' '+(m[1]==='-'||m[1]==='−'?'+':'-')+m[2]}}
-  else if(['tot','totadd','tteam','per','shotp','hits','shott','shotm','shot1'].includes(b.mkt)&&/(^|\s)(plus|moins) de\s/i.test(b.pick||'')){const p=b.pick.replace(/(^|\s)(plus|moins)(?= de\s)/i,(all,sp,w)=>{const r=/^p/i.test(w)?'moins':'plus';return sp+(w[0]===w[0].toUpperCase()?r[0].toUpperCase()+r.slice(1):r)});lbl=[sideTeam(b),p].filter(Boolean).join(' ')}
-  else return null;
-  const p=Math.min(.97,Math.max(.03,1+MARGE-1/(+b.odds)));return{lbl,odds:Math.max(1.01,Math.round(100/p)/100)}}
-function rjStart(n){const pool=rjPool();for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
-  const sel=pool.slice(0,n>0?n:pool.length);
-  RJ.cur={ids:sel.map(b=>b.id),flip:sel.map(()=>Math.random()<.5),i:0,start:100,bal:100,h:[],ph:'pick',sel:null,done:false};rjSave();renderRejeu()}
-function rjEnd(c){if(c.done)return;c.done=true;RJ.played=(RJ.played||0)+1;if(RJ.best==null||c.bal>RJ.best)RJ.best=Math.round(c.bal*100)/100;rjSave()}
-let rjQuit=false;
-function renderRejeu(){const el=$('#rjBox');if(!el)return;const c=RJ.cur,pool=rjPool();
-  if(!c){const n=pool.length,L=RJ.len||10;
-    el.innerHTML=`<div class="scat"><p class="note" style="margin-top:0">Tes vrais paris réglés reviennent dans le désordre, sans date ni résultat. Pour chaque pari, choisis un côté et une mise, ou passe. Le vrai résultat tombe ensuite.</p>
-      <p class="note">C'est un jeu à part : rien ici ne touche à tes vrais paris, à ta banque ni à tes stats.</p>
-      ${n?`<h3 class="h3">Longueur de la partie</h3><div class="chips" id="rjLen">${[10,20].filter(k=>k<n).map(k=>`<button data-rj="len" data-n="${k}" aria-pressed="${L===k}">${k} paris</button>`).join('')}<button data-rj="len" data-n="0" aria-pressed="${!(L<n&&[10,20].includes(L))}">Tous (${n})</button></div>
-      <p class="note">Solde de départ : 100,00 $. Pour les paris à deux côtés (gagnant du match, écart, plus ou moins), la cote de l'autre côté est estimée avec une marge de ${fmtM(MARGE)}.</p>
-      <div class="btns" style="margin-top:12px"><button class="b pri" data-rj="start">Commencer</button></div>`:'<p class="note">Il te faut au moins un pari réglé pour jouer.</p>'}
-      ${RJ.played?`<p class="rjrec">Record : <b class="num">${rjF(RJ.best)}</b> · ${RJ.played} partie${RJ.played>1?'s':''} jouée${RJ.played>1?'s':''}</p>`:''}</div>`;return}
-  if(!items.size){el.innerHTML='<p class="note">Chargement…</p>';return}
-  // saute un pari supprimé entre-temps (sans toucher à la liste)
-  while(c.i<c.ids.length&&!items.get(c.ids[c.i])&&c.ph==='pick'){c.i++;c.sel=null}
-  const N=c.ids.length,res=c.bal-c.start,
-    bar=`<div class="rjbar"><div><small>Solde</small><b class="num" id="rjBal">${rjF(c.bal)}</b></div><div><small>Partie</small><b class="num ${res>0.004?'pos':res<-0.004?'neg':''}">${rjS(res)}</b></div><div><small>Pari</small><b class="num">${Math.min(c.i+1,N)} / ${N}</b></div></div>`;
-  if(c.i>=N||c.bal<0.01){rjEnd(c);const H=c.h,real=H.reduce((a,x)=>{const b=items.get(x.id);return b?a+profit(b):a},0),realS=H.reduce((a,x)=>{const b=items.get(x.id);return b&&b.status!=='void'?a+(+b.stake||0):a},0),
-      mis=H.filter(x=>x.ch&&x.res!=='void'),gS=mis.reduce((a,x)=>a+x.amt,0),same=H.filter(x=>x.ch==='o').length,chg=H.filter(x=>x.ch==='x'),chgOk=chg.filter(x=>x.pl>0).length,sk=H.filter(x=>!x.ch),skW=sk.filter(x=>x.won).length,
-      roi=v=>v?((v>0?'+':'')+(v*100).toFixed(1).replace('.',',')+' %'):'—';
-    el.innerHTML=bar+`<div class="scat"><h2 style="margin-top:0">${c.bal<0.01&&c.i<N?'Solde à 0 $ : partie terminée':'Partie terminée'}</h2>
-      <div class="simk"><div><span>Ta partie</span><b class="num ${res>0.004?'pos':res<-0.004?'neg':''}">${rjS(res)}</b><small>ROI ${roi(gS?res/gS:0)} · ${mis.length} paris misés</small></div>
-      <div><span>En vrai, ces mêmes paris</span><b class="num ${real>0.004?'pos':real<-0.004?'neg':''}">${esc(smoney(real))}</b><small>ROI ${roi(realS?real/realS:0)}</small></div></div>
-      <p class="note">${res>0.004&&gS&&realS&&res/gS>real/realS?'Tu as fait mieux qu\'en vrai, en rendement par dollar misé.':gS&&realS&&res/gS<real/realS?'Tu as fait moins bien qu\'en vrai, en rendement par dollar misé.':'Résultat comparable à ton vrai rendement.'}
-      Même côté qu'en vrai : ${same} fois. Autre côté : ${chg.length} fois${chg.length?` (${chgOk} gagnant${chgOk>1?'s':''})`:''}. Passés : ${sk.length}${sk.length?` (dont ${skW} qui ${skW>1?'ont':'a'} gagné)`:''}.</p>
-      <p class="rjrec">Record : <b class="num">${rjF(RJ.best)}</b> · ${RJ.played} partie${RJ.played>1?'s':''} jouée${RJ.played>1?'s':''}</p>
-      <div class="btns" style="margin-top:12px"><button class="b pri" data-rj="new">Nouvelle partie</button></div></div>`;return}
-  const b=items.get(c.ids[c.i]),o=+b.odds,ot=rjOther(b),opts=[{k:'o',lbl:betTitle(b),odds:o}];if(ot)opts.push({k:'x',lbl:ot.lbl,odds:ot.odds});if(c.flip[c.i])opts.reverse();
-  const A=Math.min(RJ.amt||5,c.bal);
-  if(c.ph==='pick'){const one=opts.length===1;if(one&&!c.sel)c.sel='o';
-    el.innerHTML=bar+`<div class="scat rjcard"><div class="rjm">${esc(matchStr(b)||'Pari')}<span>${esc(mktLbl(b))}${b.live?' · en direct':''}</span></div>
-      <div class="rjopts${one?' one':''}">${opts.map(x=>`<button data-rj="opt" data-k="${x.k}" aria-pressed="${c.sel===x.k}"><b>${esc(x.lbl)}</b><span class="num">${esc(fodds(x.odds))}</span></button>`).join('')}</div>
-      <label class="field" style="margin-top:12px">Mise ($)<input id="rjAmt" inputmode="decimal" autocomplete="off" value="${String(Math.round(A*100)/100).replace('.',',')}"></label>
-      <div class="chips">${[2,5,10,20].map(v=>`<button data-rj="amt" data-v="${v}">${v} $</button>`).join('')}</div>
-      <div class="btns" style="margin-top:14px"><button class="b pri" data-rj="bet"${c.sel?'':' disabled'}>Miser</button><button class="b" data-rj="skip">Passer</button></div>
-      ${one?'':'<p class="note">Choisis un côté, puis mise ou passe.</p>'}</div>
-      <button class="lnk rjquit" data-rj="quit">${rjQuit?'Toucher encore pour abandonner':'Abandonner la partie'}</button>`;return}
-  const x=c.h[c.h.length-1],won=b.status==='won',st=b.status==='void'?'Remboursé':won?'gagné':'perdu';
-  el.innerHTML=bar+`<div class="scat rjcard"><div class="rjm">${esc(matchStr(b)||'Pari')}<span>${esc(mktLbl(b))}</span></div>
-    <div class="rjres ${x.pl>0.004?'pos':x.pl<-0.004?'neg':'mut'}">${x.ch?(x.res==='void'?'Remboursé':x.pl>0?'Gagné '+rjS(x.pl):'Perdu '+rjS(x.pl)):'Passé'}</div>
-    <p class="note">${x.ch?`Tu as misé ${rjF(x.amt)} sur ${esc(x.lbl)} à ${esc(fodds(x.odds))}.`:''} En vrai, tu avais pris <b>${esc(betTitle(b))}</b> à ${esc(fodds(o))} : ${b.status==='void'?'remboursé':st} (${esc(smoney(profit(b)))}).</p>
-    <div class="btns" style="margin-top:12px"><button class="b pri" data-rj="next">${c.i+1>=N||c.bal<0.01?'Voir le bilan':'Pari suivant'}</button></div></div>`}
-function rjFlash(cls){const e=$('#rjBal');if(!e)return;e.classList.remove('up','dn');void e.offsetWidth;e.classList.add(cls)}
-$('#v-rejeu').addEventListener('click',e=>{const t=e.target.closest('[data-rj]');if(!t)return;const a=t.dataset.rj,c=RJ.cur;
-  if(a!=='quit')rjQuit=false;
-  if(a==='len'){RJ.len=+t.dataset.n;rjSave();renderRejeu();return}
-  if(a==='start'||a==='new'){if(a==='new'){RJ.cur=null}rjStart(a==='start'?RJ.len:RJ.len);return}
-  if(a==='quit'){if(!rjQuit){rjQuit=true;t.textContent='Toucher encore pour abandonner';return}rjQuit=false;RJ.cur=null;rjSave();renderRejeu();return}
-  if(!c)return;
-  if(a==='opt'){c.sel=t.dataset.k;rjSave();$$('#rjBox .rjopts button').forEach(x=>x.setAttribute('aria-pressed',x===t));const bb=$('#rjBox [data-rj=bet]');if(bb)bb.disabled=false;return}
-  if(a==='amt'){const v=Math.min(+t.dataset.v,c.bal);$('#rjAmt').value=String(Math.round(v*100)/100).replace('.',',');return}
-  const b=items.get(c.ids[c.i]);if(!b)return;
-  if(a==='bet'||a==='skip'){if(c.ph!=='pick')return;let ent={id:b.id,ch:null,amt:0,pl:0,won:b.status==='won',res:b.status};
-    if(a==='bet'){if(!c.sel)return;let amt=num($('#rjAmt').value);if(!(amt>0)){toast('Entre une mise');return}amt=Math.min(Math.round(amt*100)/100,Math.round(c.bal*100)/100);RJ.amt=amt;
-      const ot=rjOther(b),k=c.sel==='x'&&ot?'x':'o',od=k==='x'?ot.odds:+b.odds,win=b.status==='void'?null:k==='o'?b.status==='won':b.status==='lost';
-      const pl=win===null?0:win?amt*(od-1):-amt;ent={...ent,ch:k,amt,odds:od,lbl:k==='x'?ot.lbl:betTitle(b),pl:Math.round(pl*100)/100};c.bal=Math.max(0,Math.round((c.bal+ent.pl)*100)/100)}
-    c.h.push(ent);c.ph='res';rjSave();renderRejeu();if(ent.pl>0.004)rjFlash('up');else if(ent.pl<-0.004)rjFlash('dn');return}
-  if(a==='next'){c.i++;c.ph='pick';c.sel=null;rjSave();renderRejeu();window.scrollTo(0,0)}});
 window.addEventListener('hashchange',show);
 show();render();initStore();showBk();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update()}catch(e){}}).catch(()=>{});
