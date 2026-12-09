@@ -41,9 +41,14 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .top{background:var(--blueb);color:#fff;border-bottom:4px solid var(--red);padding:calc(env(safe-area-inset-top) + 30px) 0 18px}.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}.top h1{display:flex;align-items:center;gap:12px;white-space:nowrap}.ttl{display:flex;flex-direction:column;gap:3px}.thm{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgb(255 255 255/.12);color:#fff}.thm svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tbtns{display:flex;gap:8px;flex:none}.thm[aria-pressed=true]{background:#fff;color:var(--blueb)}
 .top h1{font-size:clamp(18px,5.4vw,22px);font-weight:800;font-stretch:100%;color:#fff;letter-spacing:-.01em}.ttl{min-width:0}
 .sync{font-size:13px;color:rgb(255 255 255/.75);padding-left:25px}
-.lamp{flex:none;width:13px;height:13px;border-radius:50%;background:#4a5185;transition:background .3s,box-shadow .3s}.lamp.on{background:#ff3b4a;box-shadow:0 0 0 3px rgb(255 59 74/.25),0 0 14px 4px rgb(255 59 74/.65);animation:goal 1.1s ease-in-out 3}@keyframes goal{50%{box-shadow:0 0 0 7px rgb(255 59 74/.12),0 0 28px 12px rgb(255 59 74/.85)}}
+.lamp{flex:none;width:13px;height:13px;border-radius:50%;background:#4a5185;transition:background .3s,box-shadow .3s}.lamp.pos{background:#2fe07a;box-shadow:0 0 0 3px rgb(47 224 122/.25),0 0 14px 4px rgb(47 224 122/.6);animation:goal 1.1s ease-in-out 3}@keyframes goal{50%{box-shadow:0 0 0 7px rgb(47 224 122/.12),0 0 28px 12px rgb(47 224 122/.8)}}.lamp.neg{background:#ff3b4a;box-shadow:0 0 0 3px rgb(255 59 74/.25),0 0 14px 4px rgb(255 59 74/.6)}
 .view[hidden]{display:none}.view{min-height:100vh;min-height:100lvh}
 .hero{padding:16px 0 6px}
+.favc{display:flex;align-items:center;gap:16px;margin-top:20px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.favc[hidden]{display:none}
+.favc img{width:72px;height:72px;object-fit:contain;flex:none}
+.favc small{display:block;font-size:13px;color:var(--mut)}.favc b{display:block;font-size:19px;font-weight:800}
+.favc span{display:block;font-size:14px;color:var(--mut);margin-top:2px}.favc em{font-style:normal;font-weight:800}
 .hero .lbl{font-size:15px;color:var(--mut)}
 .big{font-size:clamp(54px,17vw,100px);font-weight:800;font-stretch:72%;line-height:.95;letter-spacing:-.01em;margin:4px 0 8px}
 .sub{font-size:15px;color:var(--mut);margin:0}
@@ -60,7 +65,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .b.pri{background:var(--blueb);border-color:var(--blueb);color:#fff}
 </style>
 
-<header class="top"><div class="wrap"><div class="ttl"><h1><span class="lamp" id="lamp" title="Lumière de but : allumée quand tu es en profit"></span>Carnet de paris LNH</h1><span class="sync" id="sync">Chargement…</span></div><div class="tbtns"><button class="thm" id="hideBtn" aria-label="Cacher les montants" aria-pressed="false"><svg viewBox="0 0 24 24" id="hideIco"></svg></button><button class="thm" id="thmBtn" aria-label="Mode nuit"><svg viewBox="0 0 24 24" id="thmIco"></svg></button></div></div></header>
+<header class="top"><div class="wrap"><div class="ttl"><h1><span class="lamp" id="lamp" title="Vert : résultat net positif · Rouge : négatif"></span>Carnet de paris LNH</h1><span class="sync" id="sync">Chargement…</span></div><div class="tbtns"><button class="thm" id="hideBtn" aria-label="Cacher les montants" aria-pressed="false"><svg viewBox="0 0 24 24" id="hideIco"></svg></button><button class="thm" id="thmBtn" aria-label="Mode nuit"><svg viewBox="0 0 24 24" id="thmIco"></svg></button></div></div></header>
 <div class="wrap">
 
 
@@ -72,8 +77,17 @@ button{cursor:pointer;border:0;background:none;padding:0}
   </div>
   <div id="dWelcome" class="btns" style="margin-top:14px"><button class="b pri" data-newtx="dep">Ajouter un dépôt</button><button class="b" data-newbet>Ajouter un pari</button></div>
   <div class="eq" id="dEq"></div>
+  <div class="favc" id="dFav" hidden></div>
 <style>
-.facts{margin-top:24px}
+.facts{margin-top:24px;border:1px solid var(--line);border-radius:14px;background:var(--soft);overflow:hidden}
+#fBody{display:grid;grid-template-rows:1fr;transition:grid-template-rows .32s ease}.facts.min #fBody{grid-template-rows:0fr}
+.fin{min-height:0;overflow:hidden;padding:0 12px}.fin>.fnav{margin-bottom:12px}
+.fhd{display:flex;align-items:center;gap:16px;width:100%;padding:14px 16px;text-align:left;color:var(--ink)}
+.fhi{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--blueb);color:#fff}
+.fhi svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fht b{display:block;font-size:19px;font-weight:800}.fht small{display:block;font-size:14px;color:var(--mut);margin-top:2px}
+.fch{margin-left:auto;width:22px;height:22px;flex:none;fill:none;stroke:var(--mut);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.fhd.min .fch{transform:rotate(-90deg)}
+
 .fscroll{overflow:hidden;border-radius:14px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .ftrack{display:flex;gap:12px;will-change:transform;transform:translate3d(0,0,0)}
 .fscroll::-webkit-scrollbar{display:none}
@@ -116,8 +130,11 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .rok{font-size:14px;color:var(--mut);margin:0}
 </style>
   <div class="facts" id="facts" aria-roledescription="carrousel" aria-label="Constats sur tes paris">
+    <button class="fhd" id="fTog" aria-expanded="true" aria-controls="fBody"><span class="fhi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg></span><span class="fht"><b>Fun facts</b><small id="fCnt"></small></span><svg class="fch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div id="fBody"><div class="fin">
     <div class="fscroll" id="fScroll" tabindex="0"><div class="ftrack" id="fTrack"></div></div>
     <div class="fnav"><button id="fPrev" aria-label="Constat précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="fdots" id="fDots"></span><button id="fNext" aria-label="Constat suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    </div></div>
   </div>
 
 <style>
@@ -281,7 +298,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 51 (9 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 52 (9 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -438,6 +455,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <div class="scat"><h2>Indicateurs</h2><div class="kp" id="sKpi"></div></div>
   <div class="scat"><h2>Sortes de paris</h2><div class="bests" id="sBest"></div><h3 class="h3">Classement par gains totaux</h3><div class="brk" id="sType"></div></div>
   <div class="scat"><h2>Par équipe pariée</h2><p class="note">Quand tu mises sur cette équipe (2 issues, 3 issues, écart, etc.).</p><div class="brk" id="sTeam"></div></div>
+  <div class="scat"><h2>Par adversaire</h2><p class="note">Quand tu mises contre cette équipe : tes paris sur son adversaire, du plus payant au moins payant.</p><div class="brk" id="sOpp"></div></div>
   <div class="scat"><h2>Situations</h2>
     <h3 class="h3">Domicile ou visiteur</h3><div class="brk" id="sSide"></div>
 </div>
@@ -851,8 +869,8 @@ function renderDash(){
   $('#dBank').textContent=money(r.bank);
   $('#dSub').textContent=r.pendingN?`dont ${money(r.pending)} en jeu sur ${r.pendingN} pari${r.pendingN>1?'s':''} · ${money(r.avail)} disponible`:(r.dep||r.wd?`Déposé net : ${money(r.dep-r.wd)}`:'');
   $('#dEq').innerHTML=eqHTML(r);
-  renderFacts();
-  $('#lamp').classList.toggle('on',r.net>0.004);
+  renderFacts();renderFav();
+  {const lp=$('#lamp');lp.classList.toggle('pos',r.net>0.004);lp.classList.toggle('neg',r.net<-0.004);lp.title=r.net>0.004?'Résultat net positif':r.net<-0.004?'Résultat net négatif':'Résultat net à zéro'}
   pts=series();drawChart();
   const lim=+settings.limit||0,mo=today().slice(0,7),mDep=ts.filter(t=>t.type==='dep'&&(t.date||'').startsWith(mo)).reduce((a,t)=>a+(+t.amount||0),0);
   const mt=$('#dMeter');mt.hidden=!lim;
@@ -941,6 +959,7 @@ function renderStats(){
   $('#sKpi').innerHTML=k.map(([a,b,c])=>`<div><span>${a}</span><b class="num">${esc(b)}</b>${c?`<small>${esc(c)}</small>`:''}</div>`).join('');
   const net=(a,b)=>b.net-a.net;
   $('#sTeam').innerHTML=brk(groups(bs,b=>sideTeam(b)||null).sort(net),teamLbl,false,lgI);
+  $('#sOpp').innerHTML=brk(groups(bs,b=>{const t=sideTeam(b);return t&&b.home&&b.away?(t===b.home?b.away:b.home):null}).sort(net),teamLbl,false,lgI);
   $('#sSide').innerHTML=brk(groups(bs,b=>b.side==='home'?'Sur l\'équipe à domicile':b.side==='away'?'Sur l\'équipe visiteuse':null).sort(net));
   renderMargStats();
   const types=groups(bs,b=>mktLbl(b)).sort(net);
@@ -971,6 +990,11 @@ function show(){
   if(v==='bingo')renderBingo();if(v==='simulateur')runSim();if(v==='accueil')slipFit();if(v==='plus'){renderTiles();renderLogos()}if(v==='logos')renderLogos();if(v==='calcul'){$('#cuPar').open=!!CU.open;cuSync();renderCalc()}
 }
 
+/* ---------- Mon équipe (Canadiens) : affichée seulement si tu as ajouté son logo ---------- */
+const FAV='MTL';
+function renderFav(){const u=lgU(FAV),fc=$('#dFav');if(!fc)return;fc.hidden=!u;if(!u)return;
+  const l=bets().filter(b=>sideTeam(b)===FAV&&b.status!=='pending'&&b.status!=='void');let w=0,net=0;for(const b of l){const p=profit(b);net+=p;if(p>0)w++}
+  fc.innerHTML=`<img src="${u}" alt=""><div><small>Mon équipe</small><b>${esc(TEAMS[FAV])}</b><span>${l.length} pari${l.length>1?'s':''} · ${w} gagné${w>1?'s':''} · <em class="${cls(net)}">${esc(smoney(net))}</em></span></div>`}
 /* ---------- logos d'équipe (images choisies par toi, stockées à part) ---------- */
 const LGRX=/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,[A-Za-z0-9+\/=]+$/;let lgFor='';
 function renderLogos(){const n=Object.keys(LOGOS).length;const tl=$('#tileLg');if(tl)tl.textContent=n?`${n} équipe${n>1?'s':''} avec un logo`:'Tes images, gardées sur ton appareil';
@@ -1603,7 +1627,7 @@ function buildFacts(){
   // équipes
   {const g=groups(done,b=>sideTeam(b)||null).filter(r=>r.n>=2).sort((a,b)=>b.net-a.net),bt=g[0],wt=g[g.length-1];
    const ps=[];if(bt&&bt.net>0)ps.push(`L'équipe qui te rapporte le plus : ${TB(bt.k)}, ${S(bt.net)} sur ${pl(bt.n,'pari')}.`);if(wt&&wt!==bt&&wt.net<0)ps.push(`Celle qui te coûte le plus : ${TB(wt.k)}, ${S(wt.net)} sur ${pl(wt.n,'pari')}.`);
-   if(ps.length){add(58,'Tes équipes',...ps,'§Total par équipe, jouée au moins 2 fois.');F[F.length-1].lg=[bt&&bt.net>0?bt.k:'',wt&&wt!==bt&&wt.net<0?wt.k:''].filter(Boolean)}}
+   if(ps.length){add(58,'Tes équipes',...ps,'§Total par équipe, jouée au moins 2 fois.');F[F.length-1].lg=bt&&bt.net>0?[bt.k]:[]}}
   // mises
   {const c=new Date();c.setDate(c.getDate()-7);const cut=ymd(c),rec=all.filter(b=>b.date>=cut),old=all.filter(b=>b.date<cut),av=l=>l.reduce((a,b)=>a+(+b.stake||0),0)/l.length;
    if(rec.length>=3&&old.length>=3){const a=av(rec),o=av(old),q=a/o;add(q>=1.5?75:34,'Tes mises',`Ta mise moyenne des 7 derniers jours est de ${M(a)}, contre ${M(o)} avant.`,q>=1.5?'Tes mises ont nettement augmenté.':q<=0.67?'Tu mises moins qu\'avant.':'C\'est assez stable.')}
@@ -1640,8 +1664,12 @@ function renderFacts(){
   tr.innerHTML=n>1?card(F[n-1],n-1,true)+F.map((f,i)=>card(f,i)).join('')+card(F[0],0,true):F.map((f,i)=>card(f,i)).join('');
   $('#fDots').innerHTML=F.map(()=>'<i></i>').join('');
   factIdx=Math.max(0,Math.min(factIdx,n-1));fPos=n>1?factIdx+1:factIdx;fAnim=false;setFactPos(fPos,false);
-  $('#facts').querySelector('.fnav').hidden=n<2;
+  $('#facts').querySelector('.fnav').hidden=n<2;$('#fCnt').textContent=n+' constat'+(n>1?'s':'');
 }
+/* fun facts minimisables : le choix reste gardé sur ton appareil */
+{const T=$('#fTog'),Bd=$('#fBody');let mn=false;try{mn=localStorage.getItem('carnet-paris-factsmin')==='1'}catch(e){}
+  const F=$('#facts'),ap=()=>{F.classList.toggle('min',mn);Bd.inert=mn;T.setAttribute('aria-expanded',String(!mn));T.classList.toggle('min',mn)};ap();
+  T.addEventListener('click',()=>{mn=!mn;try{localStorage.setItem('carnet-paris-factsmin',mn?'1':'0')}catch(e){}ap();if(!mn)setFactPos(fPos,false)})}
 /* carrousel : la bande glisse au doigt, et revient au début sans jamais bloquer */
 function setFactPos(p,anim,dx){const tr=$('#fTrack');
   tr.style.transition=anim?'transform .34s cubic-bezier(.22,.8,.3,1)':'none';
