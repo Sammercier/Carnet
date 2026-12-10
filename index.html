@@ -338,7 +338,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 62 (9 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 63 (9 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -587,6 +587,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .sheet{position:fixed;inset:0;z-index:10;background:rgb(0 0 0/.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
 .panel{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @keyframes up{from{transform:translateY(30px);opacity:.4}}
 @media(min-width:700px){.sheet{align-items:center}.panel{border-radius:16px}}
 .panel h3{font-size:22px;font-weight:800;font-stretch:112%;margin-bottom:14px}
@@ -1061,6 +1062,7 @@ function render(){renderDash();renderBets();renderBank();renderStats();renderLis
 /* ---------- navigation ---------- */
 const VIEWS={accueil:'v-dash',paris:'v-bets',banque:'v-bank',stats:'v-stats',plus:'v-more',simulateur:'v-sim',bingo:'v-bingo',calcul:'v-calc',logos:'v-logos',calendrier:'v-cal'},NAVOF={simulateur:'plus',bingo:'plus',calcul:'plus',logos:'plus'};
 /* glisser le doigt entre les onglets du bas (pas circulaire) : la page suit le doigt et on voit la voisine arriver */
+let swKeep=false;
 (function(){const TABS=['accueil','paris','calendrier','banque','stats','plus'],EASE='cubic-bezier(.2,.8,.2,1)';let s=null,busy=false;
   const skip=t=>{if(!t||!t.closest)return true;if(t.closest('#fScroll,.cpg,#dPend li.slip,#chart,#chart2,input,textarea,select,.sheet,#goal,.nav,.rkp'))return true;
     for(let e=t;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+2){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
@@ -1071,18 +1073,20 @@ const VIEWS={accueil:'v-dash',paris:'v-bets',banque:'v-bank',stats:'v-stats',plu
     if(!TABS.includes(cur)||!$('#sheet').hidden||skip(e.target))return;const t=e.touches[0];s={x:t.clientX,y:t.clientY,cur,lock:0,dx:0,hist:[[performance.now(),t.clientX]]}},{passive:true});
   document.addEventListener('touchmove',e=>{if(!s)return;if(e.touches.length!==1){if(s.lock===1)back();s=null;return}const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
     if(!s.lock){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){s=null;return}if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5)return;
-      s.lock=1;s.C=document.getElementById(VIEWS[s.cur]);const r=s.C.getBoundingClientRect();s.L=r.left;s.T=r.top;s.Wd=r.width;s.W=innerWidth;s.N={};s.C.parentElement.style.overflowX='clip'}
+      s.lock=1;s.C=document.getElementById(VIEWS[s.cur]);const P=s.C.parentElement;s.sy=scrollY;s.ot=s.C.getBoundingClientRect().top+scrollY;s.pt=P.getBoundingClientRect().top+scrollY;P.style.position='relative';P.style.overflowX='clip';s.L=s.C.offsetLeft;s.Wd=s.C.offsetWidth;s.W=innerWidth;s.N={}}
     e.preventDefault();s.hist.push([performance.now(),t.clientX]);if(s.hist.length>6)s.hist.shift();
     const dir=dx<0?1:-1,ni=TABS.indexOf(s.cur)+dir,has=ni>=0&&ni<TABS.length;
     for(const k in s.N)if(+k!==dir&&s.N[k]){s.N[k].hidden=true;clear(s.N[k]);s.N[k]=null}
     let x=dx;if(!has)x=dx*0.25;s.dx=x;s.dir=dir;s.has=has;setX(s.C,x);
-    if(has){let N=s.N[dir];if(!N){const v=TABS[ni];prep(v);N=document.getElementById(VIEWS[v]);N.hidden=false;
-        Object.assign(N.style,{position:'fixed',top:Math.max(s.T,0)+'px',left:s.L+'px',width:s.Wd+'px',zIndex:'1',pointerEvents:'none',minHeight:'0'});s.N[dir]=N;s.tv=v}
+    if(has){let N=s.N[dir];if(!N){const v=TABS[ni];prep(v);N=document.getElementById(VIEWS[v]);
+        const fc=()=>{const e=[...N.children].find(x=>x.getClientRects().length);return e?e.getBoundingClientRect().top+scrollY:0};
+        const cd=s.C.style.display;s.C.style.display='none';N.hidden=false;if(v==='accueil')slipFit();s.nat=fc();const nL=N.offsetLeft,nW=N.getBoundingClientRect().width;const mx=Math.max(0,document.documentElement.scrollHeight-innerHeight);s.C.style.display=cd;scrollTo(0,s.sy);
+        s.S=Math.min(s.sy,s.nat,mx);s.Y=s.nat+s.sy-s.S;Object.assign(N.style,{position:'absolute',top:'0px',left:nL+'px',width:nW+'px',boxSizing:'border-box',pointerEvents:'none'});N.style.top=(s.Y-fc())+'px';s.N[dir]=N;s.tv=v}
       setX(N,dir*s.W+x)}},{passive:false});
   function back(){const a=s;if(!a||!a.C)return;busy=true;setX(a.C,0,260);const N=a.N&&a.N[a.dir];if(N)setX(N,a.dir*a.W,260);
-    setTimeout(()=>{clear(a.C);if(N){N.hidden=true;clear(N)}a.C.parentElement.style.overflowX='';busy=false},270)}
+    setTimeout(()=>{clear(a.C);if(N){N.hidden=true;clear(N)}const P=a.C.parentElement;P.style.overflowX='';P.style.position='';busy=false},270)}
   function go(){const a=s,N=a.N[a.dir];busy=true;setX(a.C,-a.dir*a.W,300);setX(N,0,300);
-    setTimeout(()=>{clear(a.C);clear(N);a.C.parentElement.style.overflowX='';location.hash=a.tv;show();busy=false},310)}
+    setTimeout(()=>{clear(a.C);clear(N);const P=a.C.parentElement;P.style.overflowX='';P.style.position='';swKeep=true;location.hash=a.tv;show();scrollTo(0,a.S);busy=false},310)}
   document.addEventListener('touchend',()=>{if(!s)return;const a=s;if(a.lock!==1){s=null;return}
     const h=a.hist,o=h[0],l=h[h.length-1],v=(l[1]-o[1])/Math.max(1,l[0]-o[0]);
     const commit=a.has&&(Math.abs(a.dx)>a.W*0.3||(Math.abs(v)>0.45&&Math.abs(a.dx)>60&&Math.sign(v)===-a.dir));
@@ -1974,7 +1978,7 @@ const ch2=$('#chart2');ch2.addEventListener('pointermove',onPoint2);ch2.addEvent
   L.addEventListener('pointerup',end);L.addEventListener('pointercancel',end);
   L.addEventListener('click',e=>{if(moved){moved=false;e.stopPropagation();e.preventDefault()}},true);
 })();
-window.addEventListener('hashchange',show);
+window.addEventListener('hashchange',()=>{if(swKeep){swKeep=false;return}show()});
 show();render();initStore();showBk();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update()}catch(e){}}).catch(()=>{});
 }
