@@ -338,7 +338,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 59 (9 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 60 (9 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -584,6 +584,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .sheet[hidden]{display:none}
 .panel{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(30px);opacity:.4}}
+@keyframes swinR{from{transform:translateX(44px);opacity:.35}}@keyframes swinL{from{transform:translateX(-44px);opacity:.35}}
 @media(min-width:700px){.sheet{align-items:center}.panel{border-radius:16px}}
 .panel h3{font-size:22px;font-weight:800;font-stretch:112%;margin-bottom:14px}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
@@ -1056,9 +1057,20 @@ function render(){renderDash();renderBets();renderBank();renderStats();renderLis
 
 /* ---------- navigation ---------- */
 const VIEWS={accueil:'v-dash',paris:'v-bets',banque:'v-bank',stats:'v-stats',plus:'v-more',simulateur:'v-sim',bingo:'v-bingo',calcul:'v-calc',logos:'v-logos',calendrier:'v-cal'},NAVOF={simulateur:'plus',bingo:'plus',calcul:'plus',logos:'plus'};
+let swDir=0;
+/* glisser le doigt entre les onglets du bas (pas circulaire) */
+(function(){const TABS=['accueil','paris','calendrier','banque','stats','plus'];let s=null;
+  const skip=t=>{if(!t||!t.closest)return true;if(t.closest('#fScroll,.cpg,#dPend li.slip,#chart,#chart2,input,textarea,select,.sheet,#goal,.nav,.rkp'))return true;
+    for(let e=t;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+2){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
+  document.addEventListener('touchstart',e=>{s=null;if(e.touches.length!==1)return;const cur=location.hash.slice(1)||'accueil';if(!TABS.includes(cur)||!$('#sheet').hidden||skip(e.target))return;const t=e.touches[0];s={x:t.clientX,y:t.clientY,t:performance.now(),cur}},{passive:true});
+  document.addEventListener('touchmove',e=>{if(s&&e.touches.length!==1)s=null},{passive:true});
+  document.addEventListener('touchend',e=>{if(!s)return;const a=s;s=null;const t=e.changedTouches[0];if(!t)return;const dx=t.clientX-a.x,dy=t.clientY-a.y,dt=performance.now()-a.t;
+    if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.8||dt>650)return;const i=TABS.indexOf(a.cur)+(dx<0?1:-1);if(i<0||i>=TABS.length)return;swDir=dx<0?1:-1;location.hash=TABS[i]},{passive:true});
+  document.addEventListener('touchcancel',()=>{s=null},{passive:true})})();
 function show(){
   const h=location.hash.slice(1),v=VIEWS[h]?h:'accueil';
   for(const[k,id]of Object.entries(VIEWS))document.getElementById(id).hidden=k!==v;
+  if(swDir){const el=document.getElementById(VIEWS[v]);el.style.animation='none';void el.offsetWidth;el.style.animation=(swDir>0?'swinR':'swinL')+' .22s ease-out';el.addEventListener('animationend',()=>{el.style.animation=''},{once:true});swDir=0}
   const nv=NAVOF[v]||v;$$('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===nv?'page':'false'));
   window.scrollTo(0,0);
   if(v==='bingo')renderBingo();if(v==='simulateur')runSim();if(v==='accueil')slipFit();if(v==='plus'){renderTiles();renderLogos()}if(v==='logos')renderLogos();if(v==='calendrier')renderCal();if(v==='calcul'){$('#cuPar').open=!!CU.open;cuSync();renderCalc()}
