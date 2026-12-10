@@ -296,8 +296,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .count{font-size:13px;color:var(--mut);margin:12px 0 0}.blim{font-size:12.5px;line-height:1.4;color:var(--mut);margin:4px 0 0}
 </style>
 <section class="view" id="v-bets" hidden>
-  <h2>Paris passés</h2>
-  <button class="b" id="btnImp" style="margin-bottom:6px">Importer depuis Mise-o-jeu</button>
+  <div class="bhd"><h2>Paris passés</h2><button class="b" id="btnImp">Importer depuis Mise-o-jeu</button></div>
   <div class="tools">
     <input class="search" id="q" type="search" placeholder="Chercher une équipe, un joueur, un bookmaker…" autocomplete="off">
     <div class="drow"><label class="dpick" id="qdBox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span id="qdTxt">Chercher par date</span><input type="date" id="qd" aria-label="Chercher par date"></label><button type="button" class="dclr" id="qdX" hidden aria-label="Effacer la date"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
@@ -341,7 +340,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 68 (10 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 70 (10 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -467,7 +466,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .cutab th:not(:first-child),.cutab td:not(:first-child){text-align:right}
 .cutab td small{color:var(--mut);font-weight:600}
 .scat{margin-top:18px;padding:16px 16px 12px;background:var(--bg);border:1px solid var(--line);border-top:5px solid var(--blueb);border-radius:12px;box-shadow:0 2px 10px rgb(10 14 40/.06)}
-.scat>h2{border-top:0;padding-top:0;margin:0 0 12px;font-size:21px}
+.scat>h2{border-top:0;padding-top:0;margin:0 0 12px;font-size:21px}#v-bets>h2:first-child,#v-bank>h2:first-child{border-top:0}.bhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:34px 0 0;padding-top:10px}.bhd h2{flex:none;margin:0;padding:0;border:0;white-space:nowrap}.bhd .b{flex:none;min-height:36px;padding:0 10px;font-size:12.5px;white-space:nowrap}#v-bets .bhd+.tools{margin-top:14px}#kBank{border-top:1px solid var(--line)}@media (max-width:385px){.bhd .b{font-size:11.5px;padding:0 9px}}
 .scat .eq{margin-top:0}
 .scat .brk,.scat .kp{border-top:2px solid var(--ink)}
 .scat .edge{margin-top:14px}
