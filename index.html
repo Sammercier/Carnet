@@ -282,6 +282,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 
 <style>
 .tools{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.drow{display:flex;gap:8px}.dpick{position:relative;flex:1;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--mut);font-size:16px;overflow:hidden}.dpick.on{color:var(--ink);border-color:var(--blue)}.dpick svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.dpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;margin:0;padding:0;-webkit-appearance:none;appearance:none}.dclr{flex:none;width:46px;min-height:46px;border:1.5px solid var(--line);border-radius:8px;display:grid;place-items:center;color:var(--mut)}.dclr[hidden]{display:none}.dclr svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .search{width:100%;min-height:46px;font-size:16px;padding:0 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 #simSc{gap:5px;overflow:visible}
@@ -292,18 +293,20 @@ button{cursor:pointer;border:0;background:none;padding:0}
 @media (max-width:340px){#simSc{gap:3px}#simSc button{padding:0 2px;font-size:11px}.cmp thead th{font-size:10.5px}}
 .chips button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:600}
 .chips button[aria-pressed=true]{background:var(--blueb);color:#fff;border-color:var(--blueb)}
-.count{font-size:13px;color:var(--mut);margin:12px 0 0}
+.count{font-size:13px;color:var(--mut);margin:12px 0 0}.blim{font-size:12.5px;line-height:1.4;color:var(--mut);margin:4px 0 0}
 </style>
 <section class="view" id="v-bets" hidden>
   <h2>Paris passés</h2>
   <button class="b" id="btnImp" style="margin-bottom:6px">Importer depuis Mise-o-jeu</button>
   <div class="tools">
     <input class="search" id="q" type="search" placeholder="Chercher une équipe, un joueur, un bookmaker…" autocomplete="off">
+    <div class="drow"><label class="dpick" id="qdBox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span id="qdTxt">Chercher par date</span><input type="date" id="qd" aria-label="Chercher par date"></label><button type="button" class="dclr" id="qdX" hidden aria-label="Effacer la date"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
     <div class="chips" id="fStatus">
       <button data-f="done" aria-pressed="true">Tous les passés</button><button data-f="won" aria-pressed="false">Gagnés</button><button data-f="lost" aria-pressed="false">Perdus</button><button data-f="other" aria-pressed="false">Remboursés / cash-out</button><button data-f="pending" aria-pressed="false">En cours</button><button data-f="all" aria-pressed="false">Tout</button>
     </div>
   </div>
   <p class="count" id="bCount"></p>
+  <p class="blim">La liste affiche tes 300 paris les plus récents. Les plus vieux restent dans tes stats : cherche-les par équipe ou par date.</p>
   <ul class="list" id="bList"></ul>
 </section>
 
@@ -338,7 +341,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 66 (9 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 67 (9 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -621,6 +624,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;min-height:calc(100% + 
 .fhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.fhead h3{margin-bottom:0}
 .fcancel{flex:none;min-height:38px;padding:0 14px;font-size:15px}
 .acts .del{margin-right:auto;color:var(--neg);font-weight:700;min-height:44px;padding:0 6px}
+.memw{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:60;max-width:600px;margin:0 auto;background:var(--neg);color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgb(0 0 0/.35)}.memw[hidden]{display:none}.memw b{display:block;font-size:17px}.memw p{margin:6px 0 0;font-size:14.5px;line-height:1.4}.memb{display:flex;gap:8px;margin-top:12px}.memb button{flex:1;min-height:40px;border-radius:10px;border:1.5px solid rgb(255 255 255/.85);color:#fff;font-weight:700;font-size:14px}.memb #memGo{background:#fff;color:var(--neg);border-color:#fff}
 .toast{display:flex;align-items:center;position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--blueb);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;z-index:20;width:max-content;max-width:calc(100vw - 24px);justify-content:center}
 .toast[hidden]{display:none!important}
 </style>
@@ -688,6 +692,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;min-height:calc(100% + 
  </div>
 </div>
 <datalist id="dlBook"></datalist>
+<div class="memw" id="memW" role="alert" hidden><b>Mémoire de l'app pleine</b><p>Ton dernier changement n'a <u>pas</u> été enregistré sur l'iPhone. Fais une sauvegarde tout de suite, puis libère de l'espace (par exemple en retirant des logos). Ton prochain changement enregistrera alors tout.</p><div class="memb"><button type="button" id="memGo">Aller à la sauvegarde</button><button type="button" id="memX">Fermer</button></div></div>
 <div class="toast" id="toast" hidden></div>
 <style>
 .goal{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(circle at 50% 40%,#3c0b2a 0%,#141a4a 55%,#0a0d2c 100%);animation:gfade 6.5s ease forwards;overflow:hidden}
@@ -788,7 +793,8 @@ function useLocal(msg){
   try{const a=JSON.parse(localStorage.getItem(LKEY)||'[]');a.forEach(x=>x&&x.id&&items.set(x.id,x))}catch(e){}
   applySettings();setSync(msg);render();
 }
-function persistLocal(){try{localStorage.setItem(LKEY,JSON.stringify([...items.values()]))}catch(e){}}
+function persistLocal(){try{localStorage.setItem(LKEY,JSON.stringify([...items.values()]));memWarn(false)}catch(e){memWarn(true)}}
+function memWarn(on){const w=document.getElementById('memW');if(w)w.hidden=!on}
 const APPV='1';
 function majConnexion(){setSync((navigator.onLine?'Données sur l\'iPhone · Online':'Données sur l\'iPhone · Offline'))}
 window.addEventListener('online',majConnexion);window.addEventListener('offline',majConnexion);
@@ -962,13 +968,13 @@ function renderDash(){
 }
 let bFilter='done';
 function renderBets(){
-  const q=$('#q').value.trim().toLowerCase();
+  const q=$('#q').value.trim().toLowerCase(),qd=$('#qd').value;
   const list=bets().filter(b=>bFilter==='all'||(bFilter==='done'?b.status!=='pending':bFilter==='other'?['void','cash'].includes(b.status):b.status===bFilter))
-    .filter(b=>!q||[b.pick,b.evt,b.home,b.away,TEAMS[b.home],TEAMS[b.away],mktLbl(b),b.book,b.note].join(' ').toLowerCase().includes(q)).sort(byDate).reverse();
+    .filter(b=>!q||[b.pick,b.evt,b.home,b.away,TEAMS[b.home],TEAMS[b.away],mktLbl(b),b.book,b.note].join(' ').toLowerCase().includes(q)).filter(b=>!qd||b.date===qd).sort(byDate).reverse();
   const tot=list.reduce((a,b)=>a+profit(b),0);
   $('#bCount').innerHTML=list.length?`${list.length} pari${list.length>1?'s':''} · résultat <b class="num ${cls(tot)}">${esc(smoney(tot))}</b>`:'';
   const shown=list.slice(0,300);
-  $('#bList').innerHTML=shown.length?shown.map(b=>betRow(b,true)).join('')+(list.length>300?'<li class="empty">300 premiers affichés — affine la recherche.</li>':''):'<li class="empty">Aucun pari ici.</li>';
+  $('#bList').innerHTML=shown.length?shown.map(b=>betRow(b,true)).join('')+(list.length>300?'<li class="empty">Les 300 plus récents sont affichés. Cherche par équipe ou par date pour voir les plus vieux.</li>':''):'<li class="empty">Aucun pari ici.</li>';
 }
 function renderBank(){
   const ts=txs(),r=compute(bets(),ts);
@@ -1064,6 +1070,8 @@ function render(){renderDash();renderBets();renderBank();renderStats();renderLis
 const VIEWS={accueil:'v-dash',paris:'v-bets',banque:'v-bank',stats:'v-stats',plus:'v-more',simulateur:'v-sim',bingo:'v-bingo',calcul:'v-calc',logos:'v-logos',calendrier:'v-cal'},NAVOF={simulateur:'plus',bingo:'plus',calcul:'plus',logos:'plus'};
 /* glisser le doigt entre les onglets du bas (pas circulaire) : la page suit le doigt et on voit la voisine arriver */
 let swKeep=false;
+$('#memX').addEventListener('click',()=>memWarn(false));
+$('#memGo').addEventListener('click',()=>{memWarn(false);location.hash='banque';setTimeout(()=>{const b=$('#btnFile');if(b)b.scrollIntoView({block:'center'})},80)});
 /* le fond pâle du Calendrier descend jusqu'en bas de l'écran (sinon une bande foncée collée à la barre du bas la fait paraître plus haute) */
 {const hb=()=>{const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--hdrB',Math.round(h.getBoundingClientRect().bottom+scrollY)+'px')};hb();addEventListener('resize',hb);try{document.fonts&&document.fonts.ready.then(hb)}catch(e){}}
 (function(){const TABS=['accueil','paris','calendrier','banque','stats','plus'],EASE='cubic-bezier(.2,.8,.2,1)';let s=null,busy=false;
@@ -1924,7 +1932,7 @@ function renderRisk(){
      `<p class="rok">Aucun signal à risque pour l'instant. L'app surveille la taille de tes mises, l'envie de te refaire après une perte, tes dépôts, tes pertes par rapport à tes dépôts, la fréquence de tes paris, les paris de nuit, les cotes longues et les combos.</p>`)+
     (hi?`<div class="rhelp">Si tu sens que le jeu prend trop de place, <b>Jeu : aide et référence</b> répond 24 h sur 24, gratuitement et de façon confidentielle : <a href="tel:5145270140">514 527-0140</a> (Montréal) ou <a href="tel:18004610140">1 800 461-0140</a> (ailleurs au Québec).</div>`:'');
 }
-let tt,undoFn=null;function toast(m,undo){const t=$('#toast');t.textContent=m;undoFn=undo||null;if(undo){const u=document.createElement('button');u.textContent='Annuler';u.id='undo';t.appendChild(u)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true;undoFn=null},undo?5000:2200)}
+let tt,undoFn=null;function toast(m,undo){{const w=document.getElementById('memW');if(w&&!w.hidden)return}const t=$('#toast');t.textContent=m;undoFn=undo||null;if(undo){const u=document.createElement('button');u.textContent='Annuler';u.id='undo';t.appendChild(u)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true;undoFn=null},undo?5000:2200)}
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.view){location.hash=t.dataset.view;return}
@@ -1944,6 +1952,10 @@ document.addEventListener('click',e=>{
   if(t.dataset.p){per=t.dataset.p;$$('#fPer button').forEach(b=>b.setAttribute('aria-pressed',b===t));renderStats();return}
 });
 $('#q').addEventListener('input',renderBets);
+{const qd=$('#qd'),upd=()=>{const v=qd.value;$('#qdTxt').textContent=v?dt(v).toLocaleDateString('fr-CA',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase()):'Chercher par date';$('#qdBox').classList.toggle('on',!!v);$('#qdX').hidden=!v;renderBets()};
+  qd.addEventListener('change',upd);qd.addEventListener('input',upd);
+  $('#qdBox').addEventListener('click',()=>{try{qd.showPicker&&qd.showPicker()}catch(e){}});
+  $('#qdX').addEventListener('click',()=>{qd.value='';upd()})}
 function saveClose(id){const b=items.get(id),inp=$('#clIn');if(!b||!inp)return;const v=inp.value.trim();
   if(!v){closeEd=null;save({...b,close:null});toast('Cote finale retirée');return}
   const c=parseOdds(v);if(!(c>1)){toast('Cote invalide');inp.focus();return}
