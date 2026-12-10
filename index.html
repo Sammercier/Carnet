@@ -229,6 +229,15 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .calday[hidden]{display:none}.cdtop{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #calNote{display:block;width:100%;box-sizing:border-box;margin-top:12px;min-height:84px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;line-height:1.4;resize:vertical}
 #calNote::placeholder{color:var(--mut)}#v-cal{padding-bottom:110px;min-height:0}
+.cdtop>div{flex:1;min-width:0}.cdtop>strong{flex:none}.calday b.cdh{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px}.cdh i{font-style:normal;white-space:nowrap;margin-right:8px}.cdh .rk{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:default}.cdh .rk.ok{color:var(--pos);background:color-mix(in srgb,var(--pos) 13%,transparent);border-color:color-mix(in srgb,var(--pos) 45%,transparent)}
+#rkTip{position:fixed;z-index:30;max-width:240px;padding:8px 11px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:13.5px;font-weight:600;line-height:1.3;box-shadow:0 6px 18px rgb(0 0 0/.3);pointer-events:none}#rkTip[hidden]{display:none}.cdh .rk{font-style:normal;font-size:11.5px;font-weight:800;line-height:1;padding:4px 8px;border-radius:999px;color:var(--neg);background:color-mix(in srgb,var(--neg) 13%,transparent);border:1px solid color-mix(in srgb,var(--neg) 45%,transparent);white-space:nowrap}
+.dllist{margin:10px 0 0;padding:0;list-style:none}.dllist:empty{display:none}
+.dllist li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.dllist .dn{width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--mut)}
+.dllist .bm b{font-size:16px;font-weight:600}.dllist .bm small{margin-top:2px;white-space:normal;line-height:1.35}
+.dllist .lv{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--neg);border-radius:999px;padding:0 6px;margin-right:5px;vertical-align:1px}
+.dllist .rr .res{font-size:17px}.calday .dllist .res.pos{color:var(--pos)}.calday .dllist .res.neg{color:var(--neg)}.dllist .rr small{font-size:12px;color:var(--mut)}
+
 .cd{position:relative}.cd.cn{cursor:pointer}.cd .nd{position:absolute;bottom:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor;opacity:.85}.calday b{display:block;font-size:17px;font-weight:800}.calday span{display:block;font-size:14px;color:var(--mut);margin-top:2px}.calday strong{font-size:28px;font-weight:800;white-space:nowrap}
 .lglist li{display:grid;grid-template-columns:48px minmax(0,1fr) auto 40px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .lgth{width:48px;height:48px;display:grid;place-items:center;border-radius:10px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
@@ -328,7 +337,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 57 (9 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 58 (9 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -516,7 +525,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <div class="calwk"><span>D</span><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span></div>
   <div class="calgr" id="calGr"></div>
   </div>
-  <div class="calday" id="calDt" hidden><div class="cdtop" id="calDtTop"></div><textarea id="calNote" maxlength="1000" rows="3" placeholder="Notes de la journée…" aria-label="Notes de la journée"></textarea></div>
+  <div class="calday" id="calDt" hidden><div class="cdtop" id="calDtTop"></div><textarea id="calNote" maxlength="1000" rows="3" placeholder="Notes de la journée…" aria-label="Notes de la journée"></textarea><ul class="dllist" id="calLs"></ul></div>
 </section>
 <section class="view more" id="v-logos" hidden>
   <button class="back" data-view="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Plus</button>
@@ -1065,6 +1074,24 @@ let calM=null,calSel=null;
 /* notes par journée : gardées sur ton appareil, à part de tes paris */
 let DNOTES={};try{const o=JSON.parse(localStorage.getItem('carnet-paris-daynotes')||'{}');for(const k in o)if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&typeof o[k]==='string')DNOTES[k]=o[k].slice(0,1000)}catch(e){}
 function calDays(){const m={};for(const b of bets()){if(b.status==='pending'||!b.date)continue;const d=m[b.date]||(m[b.date]={net:0,n:0});d.net+=profit(b);d.n++}return m}
+function dayRisk(k){const A=bets(),L=A.filter(b=>b.date===k).sort((a,b)=>(+a.ts||0)-(+b.ts||0));if(!L.length)return[];
+  const st=A.map(b=>+b.stake||0).filter(x=>x>0).sort((a,b)=>a-b),med=st.length?st[Math.floor(st.length/2)]:0,days=new Set(A.map(b=>b.date)).size,avg=days?A.length/days:0,R=[],G=[],sk=b=>+b.stake||0,od=b=>+b.odds||0;
+  const ch=L.findIndex((b,i)=>i>0&&L[i-1].status==='lost'&&sk(b)>=2*sk(L[i-1])&&sk(b)>=2*med);
+  if(ch>0)R.push(['Chasse aux pertes',`Mise de ${money(sk(L[ch]))} juste après une perte de ${money(sk(L[ch-1]))}.`]);
+  const pc=med?L.find(b=>od(b)<=1.4&&sk(b)>=2*med):null;
+  if(pc)R.push(['Petite cote, grosse mise',`${money(sk(pc))} à ${fodds(od(pc))} : gros risque pour un petit gain.`]);
+  const mb=L.reduce((a,b)=>sk(b)>sk(a)?b:a,L[0]),ms=sk(mb);
+  if(med&&ms>=4*med)R.push(['Mise ×'+Math.round(ms/med),`Mise de ${money(ms)}, ${Math.round(ms/med)}× ta mise habituelle (${money(med)}).`]);
+  const lv=L.filter(b=>b.live).length;
+  if(lv>=3)R.push(['Live ×'+lv,`${lv} paris en direct : marge plus grosse, décisions rapides.`]);
+  if(L.length>=6&&L.length>=1.8*avg)R.push([L.length+' paris',`${L.length} paris, presque 2× ta moyenne (${avg.toFixed(1).replace('.',',')} par jour).`]);
+  const lo=L.reduce((a,b)=>od(b)>od(a)?b:a,L[0]);
+  if(od(lo)>=10)R.push(['Billet loterie',`Cote de ${fodds(od(lo))} : environ ${Math.max(1,Math.round(100/od(lo)))} % de chances selon la cote.`]);
+  if(L.length>=2&&med&&ms<=2*med)G.push(['Mises stables',`Toutes tes mises restent à ${money(2*med)} ou moins.`]);
+  const cl=L.filter(b=>{const c=clvOf(b);return c!=null&&c>0.0005}).length;
+  if(cl)G.push([cl>1?'Bat la cote finale ×'+cl:'Bat la cote finale',`${cl} pari${cl>1?'s':''} pris à une meilleure cote que la cote finale.`]);
+  if(L.length>=2&&!lv)G.push(['Zéro live','Aucun pari en direct, seulement de l\'avant-match.']);
+  return R.map(x=>[...x,0]).concat(G.map(x=>[...x,1]))}
 function renderCal(){const G=$('#calGr');if(!G)return;const D=calDays(),keys=Object.keys(D).sort();
   if(!calM){const last=keys[keys.length-1]||today();calM=last.slice(0,7)}
   const [y,mo]=calM.split('-').map(Number),first=new Date(y,mo-1,1),nd=new Date(y,mo,0).getDate(),off=first.getDay();
@@ -1079,11 +1106,22 @@ function renderCal(){const G=$('#calGr');if(!G)return;const D=calDays(),keys=Obj
   G.innerHTML=h;
   const mk=keys.filter(k=>k.startsWith(calM)),net=mk.reduce((a,k)=>a+D[k].net,0),gw=mk.filter(k=>D[k].net>0.004).length,gl=mk.filter(k=>D[k].net<-0.004).length;
   $('#calSum').innerHTML=mk.length?`<em class="pos">${gw} ▲</em>  <em class="neg">${gl} ▼</em>  <em class="num ${cls(net)}">${esc(smoney(net))}</em>`:'';
-  const s=calSel&&D[calSel],cdt=$('#calDt');cdt.hidden=!calSel;if(calSel){const wd=dt(calSel).toLocaleDateString('fr-CA',{weekday:'long'});$('#calDtTop').innerHTML=`<div><b>${esc(wd.replace(/^./,c=>c.toUpperCase()))} ${esc(fdate(calSel))}</b><span>${s?`${s.n} pari${s.n>1?'s':''} réglé${s.n>1?'s':''}`:'Aucun pari réglé'}</span></div>${s?`<strong class="num ${cls(s.net)}">${esc(smoney(s.net))}</strong>`:''}`;const ta=$('#calNote');if(ta.dataset.k!==calSel){ta.value=DNOTES[calSel]||'';ta.dataset.k=calSel}}
+  const s=calSel&&D[calSel],cdt=$('#calDt');cdt.hidden=!calSel;if(calSel){const wd=dt(calSel).toLocaleDateString('fr-CA',{weekday:'long'});const rk=dayRisk(calSel);$('#calDtTop').innerHTML=`<div><b class="cdh"><i>${esc(wd.replace(/^./,c=>c.toUpperCase()))} ${esc(fdate(calSel))}</i>${rk.map(x=>`<em class="rk${x[2]?' ok':''}" data-tip="${esc(x[1])}">${esc(x[0])}</em>`).join('')}</b><span>${s?`${s.n} pari${s.n>1?'s':''} réglé${s.n>1?'s':''}`:'Aucun pari réglé'}</span></div>${s?`<strong class="num ${cls(s.net)}">${esc(smoney(s.net))}</strong>`:''}`;const ta=$('#calNote');if(ta.dataset.k!==calSel){ta.value=DNOTES[calSel]||'';ta.dataset.k=calSel}
+    $('#calLs').innerHTML=bets().filter(b=>b.date===calSel).sort((a,b)=>(+a.ts||0)-(+b.ts||0)).map((b,i)=>{const p=profit(b),res=b.status==='pending'?'<span class="tag">En cours</span>':b.status==='void'?'<span class="res mut">Remboursé</span>':`<span class="res num ${cls(p)}">${esc(smoney(p))}</span>`,lab=b.status==='won'?'Gagné':b.status==='lost'?'Perdu':b.status==='cash'?'Cash-out':'';
+      return `<li><span class="dn">${i+1}</span><span class="bm"><b>${betIco(b)}${esc(betTitle(b))}</b><small>${b.live?'<span class="lv">LIVE</span>':''}${esc([matchStr(b),'Mise '+money(b.stake)+'\u00a0à\u00a0'+fodds(b.odds)].filter(Boolean).join(' · '))}</small></span><span class="rr">${res}${lab?`<small>${lab}</small>`:''}</span></li>`}).join('')}
   const first0=keys[0]||today();$('#calPrev').disabled=calM<=first0.slice(0,7);$('#calNext').disabled=calM>=today().slice(0,7)&&calM>=(keys[keys.length-1]||'').slice(0,7)}
 $('#calNote').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const v=e.target.value.slice(0,1000);if(v.trim())DNOTES[k]=v;else delete DNOTES[k];
   try{localStorage.setItem('carnet-paris-daynotes',JSON.stringify(DNOTES))}catch(_){toast('Note trop longue : l\'espace de l\'app est plein.')}
   const c=$(`#calGr [data-cd="${k}"]`);if(c){const dot=c.querySelector('.nd');if(v.trim()&&!dot)c.insertAdjacentHTML('beforeend','<b class="nd"></b>');if(!v.trim()&&dot)dot.remove()}});
+(function(){const tip=document.createElement('div');tip.id='rkTip';tip.hidden=true;document.body.appendChild(tip);let t=null,h=null;
+  const hide=()=>{clearTimeout(t);t=null;h=setTimeout(()=>{tip.hidden=true},1500)};
+  const top=$('#calDtTop');
+  top.addEventListener('pointerdown',e=>{const p=e.target.closest('.rk');if(!p)return;clearTimeout(t);clearTimeout(h);
+    t=setTimeout(()=>{tip.textContent=p.dataset.tip;tip.hidden=false;const r=p.getBoundingClientRect(),w=tip.offsetWidth,hh=tip.offsetHeight;
+      tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tip.style.top=(r.top-hh-8<8?r.bottom+8:r.top-hh-8)+'px'},400)});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>top.addEventListener(ev,hide));
+  top.addEventListener('contextmenu',e=>{if(e.target.closest('.rk'))e.preventDefault()});
+  addEventListener('scroll',()=>{tip.hidden=true},{passive:true});addEventListener('hashchange',()=>{tip.hidden=true})})();
 $('#calGr').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(!b)return;calSel=calSel===b.dataset.cd?null:b.dataset.cd;renderCal()});
 $('#calPrev').addEventListener('click',()=>{const [y,m]=calM.split('-').map(Number),d=new Date(y,m-2,1);calM=d.getFullYear()+'-'+pad2(d.getMonth()+1);calSel=null;renderCal()});
 $('#calNext').addEventListener('click',()=>{const [y,m]=calM.split('-').map(Number),d=new Date(y,m,1);calM=d.getFullYear()+'-'+pad2(d.getMonth()+1);calSel=null;renderCal()});
@@ -1223,13 +1261,15 @@ $('#btnImport').addEventListener('click',async()=>{
 
 /* ---------- célébration de but ---------- */
 let goalT=null,confRaf=0;
-let goalAC=null;
+let goalAC=null,hornPre=null;
+function hornPrime(){if(settings.sound===false)return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;shutAC(hornPre);hornPre=new A();try{hornPre.resume&&hornPre.resume()}catch(e){}}catch(e){}}
 const shutAC=a=>{try{if(a&&a.state!=='closed')a.close().catch(()=>{})}catch(e){}};
 function horn(){
   if(settings.sound===false)return;
   try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
-    shutAC(goalAC);
-    const ac=new A();goalAC=ac;try{ac.resume&&ac.resume()}catch(e){}
+    const pre=hornPre&&hornPre.state!=='closed'?hornPre:null;hornPre=null;
+    if(goalAC!==pre)shutAC(goalAC);
+    const ac=pre||new A();goalAC=ac;try{ac.resume&&ac.resume()}catch(e){}
     const now=ac.currentTime+.02,HL=4.5;
     const lim=ac.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=4;lim.ratio.value=12;lim.attack.value=.002;lim.release.value=.25;lim.connect(ac.destination);
     const out=ac.createGain();out.gain.setValueAtTime(0,now);out.gain.linearRampToValueAtTime(.22,now+.06);out.gain.setValueAtTime(.22,now+HL-.45);out.gain.exponentialRampToValueAtTime(.0005,now+HL);out.connect(lim);
@@ -1897,7 +1937,7 @@ const ch2=$('#chart2');ch2.addEventListener('pointermove',onPoint2);ch2.addEvent
   const end=e=>{if(!st)return;const s0=st;st=null;if(!s0.on)return;const inn=s0.li.querySelector('.slipin');s0.li.classList.remove('drag');
     const w=s0.li.offsetWidth,go=Math.abs(s0.dx)>w*.75;
     if(!go){inn.style.transform='';setTimeout(()=>{delete s0.li.dataset.dir},220)}
-    if(go){const q=s0.dx>0?'won':'lost',bt=items.get(s0.id);if(!bt)return;inn.style.transform=`translateX(${s0.dx>0?'':'-'}110%)`;s0.li.dataset.dir=s0.dx>0?'r':'l';
+    if(go){const q=s0.dx>0?'won':'lost',bt=items.get(s0.id);if(!bt)return;if(q==='won')hornPrime();inn.style.transform=`translateX(${s0.dx>0?'':'-'}110%)`;s0.li.dataset.dir=s0.dx>0?'r':'l';
       setTimeout(()=>{const prev={...bt};qArm=null;clearTimeout(qArmT);if(q==='won')celebrate(bt);save({...bt,status:q});toast((q==='won'?'Gagné ':'Perdu ')+smoney(profit({...bt,status:q}))+' · ajouté aux paris passés',()=>{save(prev);toast('Remis en cours')})},200)}};
   L.addEventListener('pointerup',end);L.addEventListener('pointercancel',end);
   L.addEventListener('click',e=>{if(moved){moved=false;e.stopPropagation();e.preventDefault()}},true);
