@@ -341,7 +341,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 74 (10 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 75 (10 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -782,9 +782,9 @@ function lgFix(src){if(LGX.has(src))return;LGX.set(src,null);const im=new Image(
   im.onload=()=>{let out='';try{let w=im.naturalWidth||180,h=im.naturalHeight||180;const sc=Math.min(1,180/Math.max(w,h));w=Math.max(1,Math.round(w*sc));h=Math.max(1,Math.round(h*sc));
     const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
     let tr=0;for(let i=3;i<d.length;i+=4)if(d[i]<128)tr++;const n=w*h;
-    if(tr>=.08*n&&tr<=.98*n){const p=Math.max(2,Math.round(Math.max(w,h)*.045)),o=document.createElement('canvas');o.width=w+2*p;o.height=h+2*p;const g=o.getContext('2d');
+    if(tr>=.08*n&&tr<=.98*n){const p=Math.max(1,Math.round(Math.max(w,h)*.026)),o=document.createElement('canvas');o.width=w+2*p;o.height=h+2*p;const g=o.getContext('2d');
       for(let k=0;k<24;k++){const a=k/24*2*Math.PI;g.drawImage(c,p+Math.cos(a)*p,p+Math.sin(a)*p)}
-      g.globalCompositeOperation='source-in';g.fillStyle='rgba(255,255,255,.92)';g.fillRect(0,0,o.width,o.height);g.globalCompositeOperation='source-over';g.drawImage(c,p,p);
+      g.globalCompositeOperation='source-in';g.fillStyle='rgba(255,255,255,.72)';g.fillRect(0,0,o.width,o.height);g.globalCompositeOperation='source-over';g.drawImage(c,p,p);
       out=o.toDataURL('image/png')}}catch(e){out=''}
     LGX.set(src,out);if(out){clearTimeout(lgRR);lgRR=setTimeout(()=>{try{render();renderLogos();if(!$('#v-cal').hidden)renderCal()}catch(e){}},50)}};
   im.onerror=()=>LGX.set(src,'');im.src=src}
