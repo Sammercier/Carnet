@@ -341,7 +341,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 67 (9 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 68 (10 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -586,7 +586,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .nav button{min-height:58px;font-size:12px;letter-spacing:-.01em;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .nav button[aria-current=page]{color:var(--blue)}
 .nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
-.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(72px + env(safe-area-inset-bottom));z-index:6;min-height:54px;padding:0 22px;border-radius:999px;background:var(--red);color:#fff;font-weight:800;font-size:16px;box-shadow:0 6px 20px rgb(0 0 0/.25)}
+
 .sheet{position:fixed;inset:0;z-index:10;background:rgb(0 0 0/.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
 .panel{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease-out}
@@ -628,13 +628,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;min-height:calc(100% + 
 .toast{display:flex;align-items:center;position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--blueb);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;z-index:20;width:max-content;max-width:calc(100vw - 24px);justify-content:center}
 .toast[hidden]{display:none!important}
 </style>
-<button class="fab" data-newbet>+ Pari</button>
 <nav class="nav" aria-label="Sections">
   <button data-view="accueil" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Accueil</button>
   <button data-view="paris"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Paris</button>
-  <button data-view="calendrier"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendrier</button>
   <button data-view="banque"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3zM3 11h18"/><circle cx="16" cy="15" r="1.5"/></svg>Banque</button>
   <button data-view="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
+  <button data-view="calendrier"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendrier</button>
   <button data-view="plus"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>Plus</button>
 </nav>
 
@@ -1074,12 +1073,14 @@ $('#memX').addEventListener('click',()=>memWarn(false));
 $('#memGo').addEventListener('click',()=>{memWarn(false);location.hash='banque';setTimeout(()=>{const b=$('#btnFile');if(b)b.scrollIntoView({block:'center'})},80)});
 /* le fond pâle du Calendrier descend jusqu'en bas de l'écran (sinon une bande foncée collée à la barre du bas la fait paraître plus haute) */
 {const hb=()=>{const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--hdrB',Math.round(h.getBoundingClientRect().bottom+scrollY)+'px')};hb();addEventListener('resize',hb);try{document.fonts&&document.fonts.ready.then(hb)}catch(e){}}
-(function(){const TABS=['accueil','paris','calendrier','banque','stats','plus'],EASE='cubic-bezier(.2,.8,.2,1)';let s=null,busy=false;
+(function(){const TABS=['accueil','paris','banque','stats','calendrier','plus'],EASE='cubic-bezier(.2,.8,.2,1)';let s=null,busy=false;
   const skip=t=>{if(!t||!t.closest)return true;if(t.closest('#fScroll,.cpg,#dPend li.slip,#chart,#chart2,input,textarea,select,.sheet,#goal,.nav,.rkp'))return true;
     for(let e=t;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+2){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
   const prep=v=>{if(v==='calendrier')renderCal();if(v==='plus'){renderTiles();renderLogos()}};
   const clear=el=>{if(!el)return;el.style.cssText=''};
   const setX=(el,x,an)=>{el.style.transition=an?`transform ${an}ms ${EASE}`:'none';el.style.transform=`translate3d(${x}px,0,0)`};
+  const HD=document.querySelector('header.top');
+  const setH=(y,an)=>{if(!HD)return;if(!y&&!an){HD.style.cssText='';return}HD.style.position='relative';HD.style.zIndex='4';HD.style.transition=an?`transform ${an}ms ${EASE}`:'none';HD.style.transform=`translate3d(0,${y}px,0)`};
   document.addEventListener('touchstart',e=>{if(busy){s=null;return}s=null;if(e.touches.length!==1)return;const cur=location.hash.slice(1)||'accueil';
     if(!TABS.includes(cur)||!$('#sheet').hidden||skip(e.target))return;const t=e.touches[0];s={x:t.clientX,y:t.clientY,cur,lock:0,dx:0,hist:[[performance.now(),t.clientX]]}},{passive:true});
   document.addEventListener('touchmove',e=>{if(!s)return;if(e.touches.length!==1){if(s.lock===1)back();s=null;return}const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
@@ -1088,16 +1089,17 @@ $('#memGo').addEventListener('click',()=>{memWarn(false);location.hash='banque';
     e.preventDefault();s.hist.push([performance.now(),t.clientX]);if(s.hist.length>6)s.hist.shift();
     const dir=dx<0?1:-1,ni=TABS.indexOf(s.cur)+dir,has=ni>=0&&ni<TABS.length;
     for(const k in s.N)if(+k!==dir&&s.N[k]){s.N[k].hidden=true;clear(s.N[k]);s.N[k]=null}
-    let x=dx;if(!has)x=dx*0.25;s.dx=x;s.dir=dir;s.has=has;setX(s.C,x);
+    let x=dx;if(!has)x=dx*0.25;s.dx=x;s.dir=dir;s.has=has;setX(s.C,x);if(!has)s.hon=false;
     if(has){let N=s.N[dir];if(!N){const v=TABS[ni];prep(v);N=document.getElementById(VIEWS[v]);
         const fc=()=>{const e=[...N.children].find(x=>x.getClientRects().length);return e?e.getBoundingClientRect().top+scrollY:0};
         const cd=s.C.style.display;s.C.style.display='none';N.hidden=false;if(v==='accueil')slipFit();s.nat=fc();const nL=N.offsetLeft,nW=N.getBoundingClientRect().width;const mx=Math.max(0,document.documentElement.scrollHeight-innerHeight);s.C.style.display=cd;scrollTo(0,s.sy);
-        s.S=Math.min(s.sy,s.nat,mx);s.Y=s.nat+s.sy-s.S;Object.assign(N.style,{position:'absolute',top:'0px',left:nL+'px',width:nW+'px',margin:'0',boxSizing:'border-box',pointerEvents:'none'});N.style.top=(s.Y-fc())+'px';s.N[dir]=N;s.tv=v}
-      setX(N,dir*s.W+x)}},{passive:false});
-  function back(){const a=s;if(!a||!a.C)return;busy=true;setX(a.C,0,260);const N=a.N&&a.N[a.dir];if(N)setX(N,a.dir*a.W,260);
-    setTimeout(()=>{clear(a.C);if(N){N.hidden=true;clear(N)}const P=a.C.parentElement;P.style.overflowX='';P.style.position='';busy=false},270)}
-  function go(){const a=s,N=a.N[a.dir];busy=true;setX(a.C,-a.dir*a.W,300);setX(N,0,300);
-    setTimeout(()=>{clear(a.C);clear(N);const P=a.C.parentElement;P.style.overflowX='';P.style.position='';swKeep=true;location.hash=a.tv;show();scrollTo(0,a.S);busy=false},310)}
+        s.S=Math.min(s.sy,s.nat,mx);s.Y=s.nat+s.sy-s.S;Object.assign(N.style,{position:'absolute',top:'0px',left:nL+'px',width:nW+'px',margin:'0',boxSizing:'border-box',pointerEvents:'none'});N.style.top=(s.Y-fc())+'px';s.N[dir]=N;s.tv=v;const hh=HD?HD.getBoundingClientRect().height:0;s.h0=Math.max(-s.sy,-hh);s.hf=-s.S;s.hon=s.hf>s.h0+0.5}
+      setX(N,dir*s.W+x)}
+    if(has&&s.hon)setH(s.h0+Math.min(1,Math.abs(x)/s.W)*(s.hf-s.h0)+s.sy);else if(HD&&HD.style.transform)setH(0)},{passive:false});
+  function back(){const a=s;if(!a||!a.C)return;busy=true;setX(a.C,0,260);const N=a.N&&a.N[a.dir];if(N)setX(N,a.dir*a.W,260);if(HD&&HD.style.transform)setH(0,260);
+    setTimeout(()=>{clear(a.C);if(N){N.hidden=true;clear(N)}setH(0);const P=a.C.parentElement;P.style.overflowX='';P.style.position='';busy=false},270)}
+  function go(){const a=s,N=a.N[a.dir];busy=true;setX(a.C,-a.dir*a.W,300);setX(N,0,300);if(a.hon)setH(a.hf+a.sy,300);
+    setTimeout(()=>{clear(a.C);clear(N);setH(0);const P=a.C.parentElement;P.style.overflowX='';P.style.position='';swKeep=true;location.hash=a.tv;show();scrollTo(0,a.S);busy=false},310)}
   document.addEventListener('touchend',()=>{if(!s)return;const a=s;if(a.lock!==1){s=null;return}
     const h=a.hist,o=h[0],l=h[h.length-1],v=(l[1]-o[1])/Math.max(1,l[0]-o[0]);
     const commit=a.has&&(Math.abs(a.dx)>a.W*0.3||(Math.abs(v)>0.45&&Math.abs(a.dx)>60&&Math.sign(v)===-a.dir));
