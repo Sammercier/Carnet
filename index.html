@@ -338,7 +338,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 61 (9 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 62 (9 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -588,13 +588,12 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .sheet[hidden]{display:none}
 .panel{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(30px);opacity:.4}}
-@keyframes swinR{from{transform:translateX(44px);opacity:0}to{transform:none;opacity:1}}@keyframes swinL{from{transform:translateX(-44px);opacity:0}to{transform:none;opacity:1}}
 @media(min-width:700px){.sheet{align-items:center}.panel{border-radius:16px}}
 .panel h3{font-size:22px;font-weight:800;font-stretch:112%;margin-bottom:14px}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .seg button{min-height:40px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:600}
-.seg button[aria-pressed=true]{background:var(--blueb);color:#fff;border-color:var(--blueb)}
+.seg button[aria-pressed=true]{background:var(--blueb);color:#fff;border-color:var(--blueb)}#segSt{flex-wrap:nowrap;gap:4px}#segSt button{flex:1 1 auto;min-width:0;padding:0 6px;font-size:13px;letter-spacing:-.01em;white-space:nowrap}
 .match{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 8px;align-items:center}
 .match .at{font-weight:800;font-size:20px;color:var(--mut);padding-top:10px}
 .lbl2{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
@@ -1061,20 +1060,37 @@ function render(){renderDash();renderBets();renderBank();renderStats();renderLis
 
 /* ---------- navigation ---------- */
 const VIEWS={accueil:'v-dash',paris:'v-bets',banque:'v-bank',stats:'v-stats',plus:'v-more',simulateur:'v-sim',bingo:'v-bingo',calcul:'v-calc',logos:'v-logos',calendrier:'v-cal'},NAVOF={simulateur:'plus',bingo:'plus',calcul:'plus',logos:'plus'};
-let swDir=0;
-/* glisser le doigt entre les onglets du bas (pas circulaire) */
-(function(){const TABS=['accueil','paris','calendrier','banque','stats','plus'];let s=null;
+/* glisser le doigt entre les onglets du bas (pas circulaire) : la page suit le doigt et on voit la voisine arriver */
+(function(){const TABS=['accueil','paris','calendrier','banque','stats','plus'],EASE='cubic-bezier(.2,.8,.2,1)';let s=null,busy=false;
   const skip=t=>{if(!t||!t.closest)return true;if(t.closest('#fScroll,.cpg,#dPend li.slip,#chart,#chart2,input,textarea,select,.sheet,#goal,.nav,.rkp'))return true;
     for(let e=t;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+2){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
-  document.addEventListener('touchstart',e=>{s=null;if(e.touches.length!==1)return;const cur=location.hash.slice(1)||'accueil';if(!TABS.includes(cur)||!$('#sheet').hidden||skip(e.target))return;const t=e.touches[0];s={x:t.clientX,y:t.clientY,t:performance.now(),cur}},{passive:true});
-  document.addEventListener('touchmove',e=>{if(s&&e.touches.length!==1)s=null},{passive:true});
-  document.addEventListener('touchend',e=>{if(!s)return;const a=s;s=null;const t=e.changedTouches[0];if(!t)return;const dx=t.clientX-a.x,dy=t.clientY-a.y,dt=performance.now()-a.t;
-    if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.8||dt>650)return;const i=TABS.indexOf(a.cur)+(dx<0?1:-1);if(i<0||i>=TABS.length)return;swDir=dx<0?1:-1;location.hash=TABS[i]},{passive:true});
-  document.addEventListener('touchcancel',()=>{s=null},{passive:true})})();
+  const prep=v=>{if(v==='calendrier')renderCal();if(v==='plus'){renderTiles();renderLogos()}};
+  const clear=el=>{if(!el)return;el.style.cssText=''};
+  const setX=(el,x,an)=>{el.style.transition=an?`transform ${an}ms ${EASE}`:'none';el.style.transform=`translate3d(${x}px,0,0)`};
+  document.addEventListener('touchstart',e=>{if(busy){s=null;return}s=null;if(e.touches.length!==1)return;const cur=location.hash.slice(1)||'accueil';
+    if(!TABS.includes(cur)||!$('#sheet').hidden||skip(e.target))return;const t=e.touches[0];s={x:t.clientX,y:t.clientY,cur,lock:0,dx:0,hist:[[performance.now(),t.clientX]]}},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!s)return;if(e.touches.length!==1){if(s.lock===1)back();s=null;return}const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
+    if(!s.lock){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){s=null;return}if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5)return;
+      s.lock=1;s.C=document.getElementById(VIEWS[s.cur]);const r=s.C.getBoundingClientRect();s.L=r.left;s.T=r.top;s.Wd=r.width;s.W=innerWidth;s.N={};s.C.parentElement.style.overflowX='clip'}
+    e.preventDefault();s.hist.push([performance.now(),t.clientX]);if(s.hist.length>6)s.hist.shift();
+    const dir=dx<0?1:-1,ni=TABS.indexOf(s.cur)+dir,has=ni>=0&&ni<TABS.length;
+    for(const k in s.N)if(+k!==dir&&s.N[k]){s.N[k].hidden=true;clear(s.N[k]);s.N[k]=null}
+    let x=dx;if(!has)x=dx*0.25;s.dx=x;s.dir=dir;s.has=has;setX(s.C,x);
+    if(has){let N=s.N[dir];if(!N){const v=TABS[ni];prep(v);N=document.getElementById(VIEWS[v]);N.hidden=false;
+        Object.assign(N.style,{position:'fixed',top:Math.max(s.T,0)+'px',left:s.L+'px',width:s.Wd+'px',zIndex:'1',pointerEvents:'none',minHeight:'0'});s.N[dir]=N;s.tv=v}
+      setX(N,dir*s.W+x)}},{passive:false});
+  function back(){const a=s;if(!a||!a.C)return;busy=true;setX(a.C,0,260);const N=a.N&&a.N[a.dir];if(N)setX(N,a.dir*a.W,260);
+    setTimeout(()=>{clear(a.C);if(N){N.hidden=true;clear(N)}a.C.parentElement.style.overflowX='';busy=false},270)}
+  function go(){const a=s,N=a.N[a.dir];busy=true;setX(a.C,-a.dir*a.W,300);setX(N,0,300);
+    setTimeout(()=>{clear(a.C);clear(N);a.C.parentElement.style.overflowX='';location.hash=a.tv;show();busy=false},310)}
+  document.addEventListener('touchend',()=>{if(!s)return;const a=s;if(a.lock!==1){s=null;return}
+    const h=a.hist,o=h[0],l=h[h.length-1],v=(l[1]-o[1])/Math.max(1,l[0]-o[0]);
+    const commit=a.has&&(Math.abs(a.dx)>a.W*0.3||(Math.abs(v)>0.45&&Math.abs(a.dx)>60&&Math.sign(v)===-a.dir));
+    if(commit)go();else back();s=null},{passive:true});
+  document.addEventListener('touchcancel',()=>{if(s&&s.lock===1)back();s=null},{passive:true})})();
 function show(){
   const h=location.hash.slice(1),v=VIEWS[h]?h:'accueil';
   for(const[k,id]of Object.entries(VIEWS))document.getElementById(id).hidden=k!==v;
-  if(swDir){const el=document.getElementById(VIEWS[v]);el.style.animation='none';void el.offsetWidth;el.style.animation=(swDir>0?'swinR':'swinL')+' .38s cubic-bezier(.22,.8,.24,1)';el.addEventListener('animationend',()=>{el.style.animation=''},{once:true});swDir=0}
   const nv=NAVOF[v]||v;$$('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===nv?'page':'false'));
   window.scrollTo(0,0);
   if(v==='bingo')renderBingo();if(v==='simulateur')runSim();if(v==='accueil')slipFit();if(v==='plus'){renderTiles();renderLogos()}if(v==='logos')renderLogos();if(v==='calendrier')renderCal();if(v==='calcul'){$('#cuPar').open=!!CU.open;cuSync();renderCalc()}
