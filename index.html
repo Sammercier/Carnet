@@ -228,7 +228,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .calday{margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--soft)}
 .calday[hidden]{display:none}.cdtop{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #calNote{display:block;width:100%;box-sizing:border-box;margin-top:12px;min-height:84px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;line-height:1.4;resize:vertical}
-#calNote::placeholder{color:var(--mut)}#v-cal{padding-bottom:110px;min-height:0}
+#calNote::placeholder{color:var(--mut)}#v-cal{padding-bottom:calc(260px + env(safe-area-inset-bottom));margin-bottom:calc(-150px - env(safe-area-inset-bottom));min-height:calc(100vh - var(--hdrB,0px));min-height:calc(100lvh - var(--hdrB,0px))}
 .cdtop{flex-wrap:wrap;align-items:flex-start;row-gap:10px}.calday b.cdh{flex:1;min-width:0;padding-top:4px}.cdtop .cdr{flex:none;text-align:right}.cdtop .cdr strong{display:block;line-height:1.05}.cdtop .cdr span{margin-top:3px}
 .cdtop .rks{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:6px}.rks .rkp{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:default}.rks .rkp.ok{color:var(--pos);background:color-mix(in srgb,var(--pos) 13%,transparent);border-color:color-mix(in srgb,var(--pos) 45%,transparent)}
 #rkTip{position:fixed;z-index:30;max-width:240px;padding:8px 11px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:13.5px;font-weight:600;line-height:1.3;box-shadow:0 6px 18px rgb(0 0 0/.3);pointer-events:none}#rkTip[hidden]{display:none}.rks .rkp{font-style:normal;font-size:11.5px;font-weight:800;line-height:1;padding:5px 9px;border-radius:999px;color:var(--neg);background:color-mix(in srgb,var(--neg) 13%,transparent);border:1px solid color-mix(in srgb,var(--neg) 45%,transparent);white-space:nowrap}
@@ -338,7 +338,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 65 (9 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 66 (9 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -588,6 +588,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .sheet[hidden]{display:none}
 .panel{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease-out}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;min-height:calc(100% + 1px)}
+*{scrollbar-width:none}::-webkit-scrollbar{display:none;width:0;height:0}
 @keyframes up{from{transform:translateY(30px);opacity:.4}}
 @media(min-width:700px){.sheet{align-items:center}.panel{border-radius:16px}}
 .panel h3{font-size:22px;font-weight:800;font-stretch:112%;margin-bottom:14px}
@@ -1063,6 +1064,8 @@ function render(){renderDash();renderBets();renderBank();renderStats();renderLis
 const VIEWS={accueil:'v-dash',paris:'v-bets',banque:'v-bank',stats:'v-stats',plus:'v-more',simulateur:'v-sim',bingo:'v-bingo',calcul:'v-calc',logos:'v-logos',calendrier:'v-cal'},NAVOF={simulateur:'plus',bingo:'plus',calcul:'plus',logos:'plus'};
 /* glisser le doigt entre les onglets du bas (pas circulaire) : la page suit le doigt et on voit la voisine arriver */
 let swKeep=false;
+/* le fond pâle du Calendrier descend jusqu'en bas de l'écran (sinon une bande foncée collée à la barre du bas la fait paraître plus haute) */
+{const hb=()=>{const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--hdrB',Math.round(h.getBoundingClientRect().bottom+scrollY)+'px')};hb();addEventListener('resize',hb);try{document.fonts&&document.fonts.ready.then(hb)}catch(e){}}
 (function(){const TABS=['accueil','paris','calendrier','banque','stats','plus'],EASE='cubic-bezier(.2,.8,.2,1)';let s=null,busy=false;
   const skip=t=>{if(!t||!t.closest)return true;if(t.closest('#fScroll,.cpg,#dPend li.slip,#chart,#chart2,input,textarea,select,.sheet,#goal,.nav,.rkp'))return true;
     for(let e=t;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+2){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
