@@ -338,7 +338,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 60 (9 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 61 (9 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -509,12 +509,16 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <div class="tiles">
     <button class="tile" data-view="calcul"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg></span><span class="ttx"><b>Calculateur de mise</b><small>Combien miser pour gagner 1 unité</small></span><svg class="tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <button class="tile" data-view="simulateur"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg></span><span class="ttx"><b>Simulateur de chance</b><small>L'effet de la chance sur tes paris</small></span><svg class="tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-    <button class="tile" data-view="logos"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg></span><span class="ttx"><b>Logos d'équipe</b><small id="tileLg">Tes images, gardées sur ton appareil</small></span><svg class="tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
   <hr class="psep">
   <h3 class="psec">Jeux</h3>
   <div class="tiles">
     <button class="tile" data-view="bingo"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg></span><span class="ttx"><b>Bingo de match</b><small id="tileBg">À jouer pendant un match</small></span><svg class="tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <hr class="psep">
+  <h3 class="psec">Personnalisation</h3>
+  <div class="tiles">
+    <button class="tile" data-view="logos"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg></span><span class="ttx"><b>Logos d'équipe</b><small id="tileLg">Tes images, gardées sur ton appareil</small></span><svg class="tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
 </section>
 <section class="view more" id="v-cal" hidden>
@@ -584,7 +588,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .sheet[hidden]{display:none}
 .panel{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(30px);opacity:.4}}
-@keyframes swinR{from{transform:translateX(44px);opacity:.35}}@keyframes swinL{from{transform:translateX(-44px);opacity:.35}}
+@keyframes swinR{from{transform:translateX(44px);opacity:0}to{transform:none;opacity:1}}@keyframes swinL{from{transform:translateX(-44px);opacity:0}to{transform:none;opacity:1}}
 @media(min-width:700px){.sheet{align-items:center}.panel{border-radius:16px}}
 .panel h3{font-size:22px;font-weight:800;font-stretch:112%;margin-bottom:14px}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
@@ -1070,7 +1074,7 @@ let swDir=0;
 function show(){
   const h=location.hash.slice(1),v=VIEWS[h]?h:'accueil';
   for(const[k,id]of Object.entries(VIEWS))document.getElementById(id).hidden=k!==v;
-  if(swDir){const el=document.getElementById(VIEWS[v]);el.style.animation='none';void el.offsetWidth;el.style.animation=(swDir>0?'swinR':'swinL')+' .22s ease-out';el.addEventListener('animationend',()=>{el.style.animation=''},{once:true});swDir=0}
+  if(swDir){const el=document.getElementById(VIEWS[v]);el.style.animation='none';void el.offsetWidth;el.style.animation=(swDir>0?'swinR':'swinL')+' .38s cubic-bezier(.22,.8,.24,1)';el.addEventListener('animationend',()=>{el.style.animation=''},{once:true});swDir=0}
   const nv=NAVOF[v]||v;$$('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===nv?'page':'false'));
   window.scrollTo(0,0);
   if(v==='bingo')renderBingo();if(v==='simulateur')runSim();if(v==='accueil')slipFit();if(v==='plus'){renderTiles();renderLogos()}if(v==='logos')renderLogos();if(v==='calendrier')renderCal();if(v==='calcul'){$('#cuPar').open=!!CU.open;cuSync();renderCalc()}
