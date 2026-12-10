@@ -229,8 +229,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .calday[hidden]{display:none}.cdtop{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #calNote{display:block;width:100%;box-sizing:border-box;margin-top:12px;min-height:84px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;line-height:1.4;resize:vertical}
 #calNote::placeholder{color:var(--mut)}#v-cal{padding-bottom:110px;min-height:0}
-.cdtop>div{flex:1;min-width:0}.cdtop>strong{flex:none}.calday b.cdh{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px}.cdh i{font-style:normal;white-space:nowrap;margin-right:8px}.cdh .rk{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:default}.cdh .rk.ok{color:var(--pos);background:color-mix(in srgb,var(--pos) 13%,transparent);border-color:color-mix(in srgb,var(--pos) 45%,transparent)}
-#rkTip{position:fixed;z-index:30;max-width:240px;padding:8px 11px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:13.5px;font-weight:600;line-height:1.3;box-shadow:0 6px 18px rgb(0 0 0/.3);pointer-events:none}#rkTip[hidden]{display:none}.cdh .rk{font-style:normal;font-size:11.5px;font-weight:800;line-height:1;padding:4px 8px;border-radius:999px;color:var(--neg);background:color-mix(in srgb,var(--neg) 13%,transparent);border:1px solid color-mix(in srgb,var(--neg) 45%,transparent);white-space:nowrap}
+.cdtop{flex-wrap:wrap;align-items:flex-start;row-gap:10px}.calday b.cdh{flex:1;min-width:0;padding-top:4px}.cdtop .cdr{flex:none;text-align:right}.cdtop .cdr strong{display:block;line-height:1.05}.cdtop .cdr span{margin-top:3px}
+.cdtop .rks{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:6px}.rks .rkp{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:default}.rks .rkp.ok{color:var(--pos);background:color-mix(in srgb,var(--pos) 13%,transparent);border-color:color-mix(in srgb,var(--pos) 45%,transparent)}
+#rkTip{position:fixed;z-index:30;max-width:240px;padding:8px 11px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:13.5px;font-weight:600;line-height:1.3;box-shadow:0 6px 18px rgb(0 0 0/.3);pointer-events:none}#rkTip[hidden]{display:none}.rks .rkp{font-style:normal;font-size:11.5px;font-weight:800;line-height:1;padding:5px 9px;border-radius:999px;color:var(--neg);background:color-mix(in srgb,var(--neg) 13%,transparent);border:1px solid color-mix(in srgb,var(--neg) 45%,transparent);white-space:nowrap}
 .dllist{margin:10px 0 0;padding:0;list-style:none}.dllist:empty{display:none}
 .dllist li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
 .dllist .dn{width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--mut)}
@@ -337,7 +338,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="b pri">Enregistrer les réglages</button>
   </form>
 
-  <p class="note" style="margin-top:14px">Version de l'app : 58 (9 déc. 2026)</p>
+  <p class="note" style="margin-top:14px">Version de l'app : 59 (9 déc. 2026)</p>
   <h2>Exporter et sauvegarder</h2>
   <p class="note">Tes données vivent seulement dans cet iPhone. Si tu supprimes l'icône de l'écran d'accueil, elles sont effacées : enregistre une sauvegarde de temps en temps (dans Fichiers, par exemple).</p>
   <p class="note" id="lastBk"></p><div class="btns"><button class="b pri" id="btnFile">Enregistrer une sauvegarde</button><button class="b" id="btnCsv">Copier en CSV</button><button class="b" id="btnJson">Copier la sauvegarde</button></div>
@@ -508,7 +509,6 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <div class="tiles">
     <button class="tile" data-view="calcul"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg></span><span class="ttx"><b>Calculateur de mise</b><small>Combien miser pour gagner 1 unité</small></span><svg class="tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <button class="tile" data-view="simulateur"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg></span><span class="ttx"><b>Simulateur de chance</b><small>L'effet de la chance sur tes paris</small></span><svg class="tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-    <button class="tile" data-view="calendrier"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="ttx"><b>Calendrier</b><small>Ton résultat jour par jour</small></span><svg class="tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <button class="tile" data-view="logos"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg></span><span class="ttx"><b>Logos d'équipe</b><small id="tileLg">Tes images, gardées sur ton appareil</small></span><svg class="tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
   <hr class="psep">
@@ -518,7 +518,6 @@ button{cursor:pointer;border:0;background:none;padding:0}
   </div>
 </section>
 <section class="view more" id="v-cal" hidden>
-  <button class="back" data-view="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Plus</button>
   <h2 class="stitle">Calendrier</h2>
   <div class="calbox">
   <div class="calhd"><button id="calPrev" aria-label="Mois précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="calmt"><b id="calMo">—</b><small id="calSum"></small></span><button id="calNext" aria-label="Mois suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
@@ -576,8 +575,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 </div>
 
 <style>
-.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-.nav button{min-height:58px;font-size:13px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.nav button{min-height:58px;font-size:12px;letter-spacing:-.01em;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .nav button[aria-current=page]{color:var(--blue)}
 .nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
 .fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(72px + env(safe-area-inset-bottom));z-index:6;min-height:54px;padding:0 22px;border-radius:999px;background:var(--red);color:#fff;font-weight:800;font-size:16px;box-shadow:0 6px 20px rgb(0 0 0/.25)}
@@ -623,6 +622,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 <nav class="nav" aria-label="Sections">
   <button data-view="accueil" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Accueil</button>
   <button data-view="paris"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Paris</button>
+  <button data-view="calendrier"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendrier</button>
   <button data-view="banque"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3zM3 11h18"/><circle cx="16" cy="15" r="1.5"/></svg>Banque</button>
   <button data-view="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
   <button data-view="plus"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>Plus</button>
@@ -1055,7 +1055,7 @@ function renderLists(){
 function render(){renderDash();renderBets();renderBank();renderStats();renderLists();if(!$('#v-calc').hidden)renderCalc()}
 
 /* ---------- navigation ---------- */
-const VIEWS={accueil:'v-dash',paris:'v-bets',banque:'v-bank',stats:'v-stats',plus:'v-more',simulateur:'v-sim',bingo:'v-bingo',calcul:'v-calc',logos:'v-logos',calendrier:'v-cal'},NAVOF={simulateur:'plus',bingo:'plus',calcul:'plus',logos:'plus',calendrier:'plus'};
+const VIEWS={accueil:'v-dash',paris:'v-bets',banque:'v-bank',stats:'v-stats',plus:'v-more',simulateur:'v-sim',bingo:'v-bingo',calcul:'v-calc',logos:'v-logos',calendrier:'v-cal'},NAVOF={simulateur:'plus',bingo:'plus',calcul:'plus',logos:'plus'};
 function show(){
   const h=location.hash.slice(1),v=VIEWS[h]?h:'accueil';
   for(const[k,id]of Object.entries(VIEWS))document.getElementById(id).hidden=k!==v;
@@ -1106,7 +1106,7 @@ function renderCal(){const G=$('#calGr');if(!G)return;const D=calDays(),keys=Obj
   G.innerHTML=h;
   const mk=keys.filter(k=>k.startsWith(calM)),net=mk.reduce((a,k)=>a+D[k].net,0),gw=mk.filter(k=>D[k].net>0.004).length,gl=mk.filter(k=>D[k].net<-0.004).length;
   $('#calSum').innerHTML=mk.length?`<em class="pos">${gw} ▲</em>  <em class="neg">${gl} ▼</em>  <em class="num ${cls(net)}">${esc(smoney(net))}</em>`:'';
-  const s=calSel&&D[calSel],cdt=$('#calDt');cdt.hidden=!calSel;if(calSel){const wd=dt(calSel).toLocaleDateString('fr-CA',{weekday:'long'});const rk=dayRisk(calSel);$('#calDtTop').innerHTML=`<div><b class="cdh"><i>${esc(wd.replace(/^./,c=>c.toUpperCase()))} ${esc(fdate(calSel))}</i>${rk.map(x=>`<em class="rk${x[2]?' ok':''}" data-tip="${esc(x[1])}">${esc(x[0])}</em>`).join('')}</b><span>${s?`${s.n} pari${s.n>1?'s':''} réglé${s.n>1?'s':''}`:'Aucun pari réglé'}</span></div>${s?`<strong class="num ${cls(s.net)}">${esc(smoney(s.net))}</strong>`:''}`;const ta=$('#calNote');if(ta.dataset.k!==calSel){ta.value=DNOTES[calSel]||'';ta.dataset.k=calSel}
+  const s=calSel&&D[calSel],cdt=$('#calDt');cdt.hidden=!calSel;if(calSel){const wd=dt(calSel).toLocaleDateString('fr-CA',{weekday:'long'});const rk=dayRisk(calSel);$('#calDtTop').innerHTML=`<b class="cdh">${esc(wd.replace(/^./,c=>c.toUpperCase()))} ${esc(fdate(calSel))}</b><div class="cdr">${s?`<strong class="num ${cls(s.net)}">${esc(smoney(s.net))}</strong><span>sur ${s.n} pari${s.n>1?'s':''}</span>`:'<span>Aucun pari réglé</span>'}</div>${rk.length?`<div class="rks">${rk.map(x=>`<em class="rkp${x[2]?' ok':''}" data-tip="${esc(x[1])}">${esc(x[0])}</em>`).join('')}</div>`:''}`;const ta=$('#calNote');if(ta.dataset.k!==calSel){ta.value=DNOTES[calSel]||'';ta.dataset.k=calSel}
     $('#calLs').innerHTML=bets().filter(b=>b.date===calSel).sort((a,b)=>(+a.ts||0)-(+b.ts||0)).map((b,i)=>{const p=profit(b),res=b.status==='pending'?'<span class="tag">En cours</span>':b.status==='void'?'<span class="res mut">Remboursé</span>':`<span class="res num ${cls(p)}">${esc(smoney(p))}</span>`,lab=b.status==='won'?'Gagné':b.status==='lost'?'Perdu':b.status==='cash'?'Cash-out':'';
       return `<li><span class="dn">${i+1}</span><span class="bm"><b>${betIco(b)}${esc(betTitle(b))}</b><small>${b.live?'<span class="lv">LIVE</span>':''}${esc([matchStr(b),'Mise '+money(b.stake)+'\u00a0à\u00a0'+fodds(b.odds)].filter(Boolean).join(' · '))}</small></span><span class="rr">${res}${lab?`<small>${lab}</small>`:''}</span></li>`}).join('')}
   const first0=keys[0]||today();$('#calPrev').disabled=calM<=first0.slice(0,7);$('#calNext').disabled=calM>=today().slice(0,7)&&calM>=(keys[keys.length-1]||'').slice(0,7)}
@@ -1116,11 +1116,11 @@ $('#calNote').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)retu
 (function(){const tip=document.createElement('div');tip.id='rkTip';tip.hidden=true;document.body.appendChild(tip);let t=null,h=null;
   const hide=()=>{clearTimeout(t);t=null;h=setTimeout(()=>{tip.hidden=true},1500)};
   const top=$('#calDtTop');
-  top.addEventListener('pointerdown',e=>{const p=e.target.closest('.rk');if(!p)return;clearTimeout(t);clearTimeout(h);
+  top.addEventListener('pointerdown',e=>{const p=e.target.closest('.rkp');if(!p)return;clearTimeout(t);clearTimeout(h);
     t=setTimeout(()=>{tip.textContent=p.dataset.tip;tip.hidden=false;const r=p.getBoundingClientRect(),w=tip.offsetWidth,hh=tip.offsetHeight;
       tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tip.style.top=(r.top-hh-8<8?r.bottom+8:r.top-hh-8)+'px'},400)});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>top.addEventListener(ev,hide));
-  top.addEventListener('contextmenu',e=>{if(e.target.closest('.rk'))e.preventDefault()});
+  top.addEventListener('contextmenu',e=>{if(e.target.closest('.rkp'))e.preventDefault()});
   addEventListener('scroll',()=>{tip.hidden=true},{passive:true});addEventListener('hashchange',()=>{tip.hidden=true})})();
 $('#calGr').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(!b)return;calSel=calSel===b.dataset.cd?null:b.dataset.cd;renderCal()});
 $('#calPrev').addEventListener('click',()=>{const [y,m]=calM.split('-').map(Number),d=new Date(y,m-2,1);calM=d.getFullYear()+'-'+pad2(d.getMonth()+1);calSel=null;renderCal()});
